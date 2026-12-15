@@ -62,9 +62,15 @@ a{color:var(--azul)}
 .vista.ancha{max-width:none;padding:0;height:100%;display:flex;flex-direction:column}
 h2.saludo{font-size:30px;margin:4px 0 4px;font-weight:600;letter-spacing:-.01em}
 .sub{color:var(--t2);margin:0 0 22px}
+.acc-eq{display:flex;gap:10px;align-items:baseline;background:#eef0ff;border:1px solid #d6dbff;border-radius:10px;padding:9px 14px;margin:-10px 0 14px;font-size:13px}.acc-eq b{color:#1414B8;white-space:nowrap}
 .buscador{display:flex;align-items:center;gap:10px;border:1px solid var(--linea);border-radius:12px;background:#fff;padding:11px 14px;color:var(--t3);cursor:text;margin-bottom:24px}
 .buscador kbd{margin-left:auto;font-size:11px;border:1px solid var(--linea);border-radius:5px;padding:1px 6px}
 h3.tit{font-size:15px;margin:0 0 12px;font-weight:600}
+.lks{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px;margin-bottom:24px}
+.lk{display:grid;grid-template-columns:1fr auto;gap:2px 10px;background:#fff;border:1px solid var(--linea);border-radius:12px;padding:12px 14px;text-decoration:none;color:inherit;box-shadow:inset 4px 0 0 var(--c,#1414B8);transition:box-shadow .2s,transform .2s}
+.lk:hover{transform:translateY(-1px);box-shadow:inset 4px 0 0 var(--c,#1414B8),0 8px 22px rgba(0,3,170,.09)}
+.lk b{font-size:14px;font-weight:600;color:var(--t1,#14173d)}.lk span{grid-column:1;font-size:12px;color:var(--t2)}.lk i{grid-row:1/3;grid-column:2;align-self:center;font-style:normal;color:#1414B8;font-size:16px}
+.tit small{font-weight:400;font-size:12px;color:var(--t2);margin-left:6px}
 .apps{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin-bottom:28px}
 .tarjeta{background:#fff;border:1px solid var(--linea);border-radius:14px;overflow:hidden;cursor:pointer;transition:box-shadow .2s,transform .2s;display:flex;flex-direction:column;text-decoration:none;color:inherit}
 .tarjeta:hover{box-shadow:0 10px 30px rgba(0,3,170,.1);transform:translateY(-2px)}
@@ -207,6 +213,23 @@ const LIGAS_BASE = [
   { app: 'seg-agenda', t: 'Presentación semanal', url: 'https://cemex-my.sharepoint.com/:p:/r/personal/josemiguel_lopezg_cemex_com/Documents/Cemex/16.%20Seguridad/Semanal%20Seguridad%20Construcci%C3%B3n.pptx?d=wc80616b328ad4fec9c4dd840aea0fb9f&csf=1&web=1&e=Ohsule' }
 ];
 const ligas = () => (S.dir && Array.isArray(S.dir.ligas)) ? S.dir.ligas : LIGAS_BASE;
+// Links generales (sección Links): siempre están; los que se agregan en "Administrar ligas" con el apartado "Sección Links" se suman
+const LINKS_BASE = [
+  { app: '_links', t: 'Seguimiento del PEC 2027 · Construcción', d: 'Plan Estratégico de Construcción en Datacreto: avance por plaza y gerencia', url: 'https://datacrete.cemex.com/reportes-web/seguimiento-pep' },
+  { app: '_links', t: "RAC'27 · Reunión Anual de Construcción", d: 'Sitio de trabajo de la RAC 2027 en Claude (se edita en equipo)', url: 'https://claude.ai/artifact/GdcpWgwdhZzdQaH7u1LtE4' }
+];
+// De qué tipo es una liga, por su dirección: así se agrupan solas en Links y en Presentaciones
+function tipoLiga(u) {
+  const x = String(u || '').toLowerCase();
+  if (x.includes('datacrete') || x.includes('datacreto')) return 'Datacreto';
+  if (x.includes('claude.ai')) return 'Claude';
+  if (x.includes('powerbi')) return 'Power BI';
+  if (/:p:|\.pptx|powerpoint/.test(x)) return 'Presentaciones';
+  if (/:x:|\.xlsx|excel/.test(x)) return 'Excel';
+  if (x.includes('sharepoint')) return 'SharePoint';
+  return 'Otros';
+}
+const todasLigas = () => { const l = ligas(), u = new Set(l.map(x => x.url)); return LINKS_BASE.filter(x => !u.has(x.url)).concat(l); };
 const ligasDe = id => ligas().filter(x => x.app === id);
 const COLOR = { pipeline: '#0003aa', reporte: '#f22230', presupuesto: '#0f766e', soluciones: '#c2410c', flota: '#15803d', pep: '#7c3aed', cn: '#0e9aa7', seguridad: '#e8a317', 'seg-congruencia': '#e8a317', 'seg-rutinas': '#e8a317', 'seg-agenda': '#e8a317', 'agenda-dir': '#db2777', rae27: '#398ef4' };
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
@@ -245,7 +268,8 @@ function hace(iso) {
 }
 const iniciales = n => String(n || '').split(' ').filter(w => /^[A-ZÁÉÍÓÚÑ]/.test(w)).slice(0, 2).map(w => w[0]).join('');
 // Quien administra ve todo y edita solo donde se le dio permiso (o en apartados adminEdita, como la RAE 2027)
-const rol = id => S.persona ? ((S.persona.apps || {})[id] || (S.persona.admin ? ((T.APPS.find(a => a.id === id) || {}).adminEdita ? 'editar' : 'ver') : null)) : null;
+// Quien actualiza NUBE (editaTodo) sube versiones en todos los apartados; quien administra edita donde se le dio permiso
+const rol = id => S.persona ? (S.persona.editaTodo ? 'editar' : ((S.persona.apps || {})[id] || (S.persona.admin ? ((T.APPS.find(a => a.id === id) || {}).adminEdita ? 'editar' : 'ver') : null))) : null;
 // Los negocios se ven con el permiso del reporte o con el del pipeline (que es su primera pestaña)
 const misApps = () => T.APPS.filter(a => !a.oculto && (rol(a.id) || (a.negocio && rol('pipeline'))));
 const infoApp = id => Object.assign({}, T.APPS.find(a => a.id === id) || T.PROXIMAS.find(a => a.id === id), ((S.dir && S.dir.apps) || {})[id] || {});
@@ -267,11 +291,11 @@ async function entrar(nombre, token, recordar, auto) {
     if (!dir) throw Object.assign(new Error('Falta directorio.json en el repositorio de datos'), { falta: true });
     const persona = (dir.personas || []).find(p => norm(p.nombre) === norm(nombre));
     if (!persona) throw Object.assign(new Error('Tu nombre no está en la lista de accesos. Pídele acceso a María José o a José Miguel.'), { sinAcceso: true });
-    const apps = persona.admin ? T.APPS.map(a => a.id) : Object.keys(persona.apps || {}).filter(k => persona.apps[k]);
+    const apps = (persona.admin || persona.editaTodo) ? T.APPS.map(a => a.id) : Object.keys(persona.apps || {}).filter(k => persona.apps[k]);
     if (!apps.length) throw Object.assign(new Error('Todavía no tienes tableros asignados.'), { sinAcceso: true });
     S = { ...S, G, dir, persona, ses: { nombre: persona.nombre, token } };
     T.ls.set(T.CFG.SESION, S.ses, recordar);
-    T.ls.set(T.CFG.PERMISOS, { persona: persona.nombre, apps: persona.apps || {}, admin: !!persona.admin }, recordar);
+    T.ls.set(T.CFG.PERMISOS, { persona: persona.nombre, apps: persona.apps || {}, admin: !!persona.admin, editaTodo: !!persona.editaTodo }, recordar);
     T.ls.set('tableros_cyc_nombres', (dir.personas || []).map(p => p.nombre));
     T.sesionesApps(persona, token);
     $('#acceso').hidden = true; $('#app').hidden = false;
@@ -296,6 +320,8 @@ const ICON = {
   ruta: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h10M4 12h16M4 18h7"/><circle cx="17" cy="6" r="2"/><circle cx="14" cy="18" r="2"/></svg>',
   respaldos: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v3h16v-3"/></svg>',
   accesos: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M17 8v6M14 11h6"/></svg>',
+  present: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M12 16v4M8 20h8M7 12l3-3 2 2 4-4"/></svg>',
+  links: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>',
   buscar: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>',
   salir: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></svg>',
   fijar: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M13 10l3 2-3 2"/></svg>',
@@ -309,7 +335,11 @@ function pintaLado() {
     ${n('inicio', 'inicio', ICON.inicio, 'Inicio')}
     ${misApps().map((a, i, l) => (a.grupo && (!l[i - 1] || l[i - 1].grupo !== a.grupo) ? `<div class="sep-grupo">${esc(a.grupo)}</div>` : '')
       + n('app/' + a.id, 'app/' + a.id, `<i class="pt" style="background:${COLOR[a.id] || COLOR[a.icono] || '#1414B8'}"></i>`, a.nombre).replace('class="nav"', a.grupo ? 'class="nav en-grupo"' : 'class="nav"')
-      + `<div class="sub-acc" data-sub="${a.id}"></div>`).join('')}
+      + `<div class="sub-acc" data-sub="${a.id}"></div>`
+      // la sección de Presentaciones cierra con la vista que las junta todas (las de NUBE y las de SharePoint)
+      + (a.grupo === 'Presentaciones' && (!l[i + 1] || l[i + 1].grupo !== 'Presentaciones') ? n('presentaciones', 'presentaciones', ICON.present, 'Todas las presentaciones').replace('class="nav"', 'class="nav en-grupo"') : '')).join('')}
+    <div class="sep-grupo">Consulta</div>
+    ${n('links', 'links', ICON.links, 'Links').replace('class="nav"', 'class="nav en-grupo"')}
     ${p.admin ? `<a class="nav sub-admin" href="#ligas" data-nav="ligas"><span>+ Administrar ligas</span></a>` : ''}
     <div class="sep">Equipo</div>
     ${rol('reporte') === 'editar' ? n('archivos', 'archivos', ICON.archivos, 'Archivos del mes') : ''}
@@ -346,6 +376,8 @@ function ruta() {
   if (v === 'actividad') { marcaNav('actividad'); return vistaActividad(); }
   if (v === 'ligas' && S.persona.admin) { marcaNav('ligas'); return vistaLigas(); }
   if (v === 'ruta') { marcaNav('ruta'); return vistaRuta(); }
+  if (v === 'presentaciones') { marcaNav('presentaciones'); return vistaPresentaciones(); }
+  if (v === 'links') { marcaNav('links'); return vistaLinks(); }
   if (v === 'respaldos' && S.persona.admin) { marcaNav('respaldos'); return vistaRespaldos(); }
   if (v === 'accesos' && S.persona.admin) { marcaNav('accesos'); return vistaAccesos(); }
   document.querySelectorAll('.sub-acc').forEach(el => el.innerHTML = '');
@@ -500,7 +532,12 @@ function vistaApp(id) {
   const box = document.querySelector(`.sub-acc[data-sub="${id}"]`);
   if (box) box.innerHTML = `${ligasDe(id).map(x => `<a class="liga" href="${esc(x.url)}" target="_blank" rel="noopener" title="Se abre en otra pestaña">↗ ${esc(x.t)}</a>`).join('')}${id === 'reporte' && r === 'editar' ? '<a href="#archivos" title="Archivos del mes">▤ Archivos del mes</a>' : ''}
     ${a.privado && r === 'editar' ? '<label title="Reemplaza el archivo que ve todo el equipo; las versiones anteriores quedan en el historial">⇪ Nueva versión<input type="file" accept=".html,.htm" hidden data-version></label>' : ''}
-    ${r === 'editar' ? (a.extra || []).map((x, i) => `<label title="Reemplaza el archivo para todo el equipo">⇪ ${esc(x.et)}<input type="file" accept=".html,.htm" hidden data-extra="${i}"></label>`).join('') : ''}`;
+    ${r === 'editar' ? (a.extra || []).map((x, i) => `<label title="Reemplaza el archivo para todo el equipo">⇪ ${esc(x.et)}<input type="file" accept=".html,.htm" hidden data-extra="${i}"></label>`).join('') : ''}
+    ${a.privado && r === 'editar' && !a.enPartes ? '<a href="#" data-bajar title="Descarga la versión publicada: es la que se le pasa a Claude para pedir un cambio">⇩ Descargar la versión actual</a><a href="#" data-anterior title="Regresa a una versión que ya estuvo publicada">↺ Regresar a una versión anterior</a>' : ''}`;
+  const bj = document.querySelector('[data-bajar]');
+  if (bj) bj.onclick = async ev => { ev.preventDefault(); try { const b = await S.G.bytes(T.CFG.REPO_DATOS, a.privado); descarga(new Blob([b], { type: 'text/html' }), a.privado.split('/').pop()); } catch (e) { aviso('No se pudo descargar: ' + e.message, true); } };
+  const an = document.querySelector('[data-anterior]');
+  if (an) an.onclick = ev => { ev.preventDefault(); versionesAnteriores(a); };
   document.querySelectorAll('[data-extra]').forEach(inp => inp.onchange = async () => {
     const f = inp.files[0], x = (a.extra || [])[+inp.dataset.extra]; if (!f || !x) return;
     aviso(`Subiendo ${f.name}…`);
@@ -523,6 +560,30 @@ function vistaApp(id) {
       aviso('Nueva versión publicada'); const fr = $('iframe.marco'); fr.src = fr.src; cargaCommits();
     } catch (e) { aviso(`GitHub no aceptó el archivo por su tamaño. Súbelo a mano en tableros-cyc-datos/${a.privado}`, true); }
   };
+}
+
+// Lista las últimas versiones publicadas de un apartado y regresa a la que se elija (queda como una versión nueva: nada se pierde)
+async function versionesAnteriores(a) {
+  let cap = $('#capaV');
+  if (!cap) { cap = document.createElement('div'); cap.className = 'capa'; cap.id = 'capaV'; cap.innerHTML = '<div class="caja"></div>'; document.body.appendChild(cap); cap.onclick = e => { if (e.target === cap) cap.hidden = true; }; }
+  cap.hidden = false;
+  const caja = cap.querySelector('.caja');
+  const cierra = () => { cap.hidden = true; };
+  caja.innerHTML = '<div style="padding:18px">Buscando versiones…</div>';
+  try {
+    const l = (await S.G.commits(T.CFG.REPO_DATOS, a.privado, 10)) || [];
+    caja.innerHTML = `<div style="padding:16px 18px"><h3 style="margin:0 0 4px">Versiones de ${esc(a.nombre)}</h3><p class="sub" style="margin:0 0 10px">Al regresar a una, se publica como versión nueva; la actual sigue en el historial.</p>
+      ${l.map((c, i) => `<div style="display:flex;gap:10px;align-items:center;border-top:1px solid var(--linea);padding:8px 0"><span style="flex:1"><b style="font-size:13px">${esc((c.commit.author || {}).date ? new Date(c.commit.author.date).toLocaleString('es-MX', { dateStyle: 'medium', timeStyle: 'short' }) : '')}</b><br><small style="color:var(--t2)">${esc(c.commit.message.split('\n')[0])}</small></span>${i ? `<button class="btn sm" data-reg="${esc(c.sha)}">Regresar a esta</button>` : '<span class="etq">Publicada</span>'}</div>`).join('') || '<p>Sin versiones anteriores.</p>'}
+      <div style="text-align:right;margin-top:10px"><button class="btn" data-cerrar>Cerrar</button></div></div>`;
+    caja.querySelector('[data-cerrar]').onclick = cierra;
+    caja.querySelectorAll('[data-reg]').forEach(b => b.onclick = async () => {
+      b.disabled = true; b.textContent = 'Regresando…';
+      try { const bytes = await S.G.bytesEn(T.CFG.REPO_DATOS, a.privado, b.dataset.reg);
+        await S.G.guardar(T.CFG.REPO_DATOS, a.privado, bytes, `${S.persona.nombre.split(' ').slice(0, 2).join(' ')}: regresó ${a.nombre} a una versión anterior (${b.dataset.reg.slice(0, 7)})`);
+        cierra(); aviso('Listo: quedó publicada la versión anterior'); const fr = $('iframe.marco'); if (fr) fr.src = fr.src; cargaCommits();
+      } catch (e) { aviso('No se pudo regresar: ' + e.message, true); b.disabled = false; b.textContent = 'Regresar a esta'; }
+    });
+  } catch (e) { cierra(); aviso('No se pudieron leer las versiones: ' + e.message, true); }
 }
 
 /* ================= ARCHIVOS DEL MES ================= */
@@ -582,7 +643,7 @@ function vistaLigas() {
     $('#principal').innerHTML = `<div class="vista"><h2 class="saludo" style="font-size:24px">Ligas de cada apartado</h2>
       <p class="sub">Excel, Power BI y presentaciones. Aparecen en el menú debajo del apartado que elijas y se abren con el permiso de SharePoint o Power BI de cada quien.</p>
       <div class="tabla-wrap"><table class="t"><thead><tr><th>Apartado</th><th>Nombre</th><th>Liga</th><th></th></tr></thead><tbody>
-      ${l.map((x, i) => `<tr><td><select data-i="${i}" data-c="app">${apps.map(a => `<option value="${a.id}" ${a.id === x.app ? 'selected' : ''}>${esc(a.nombre)}</option>`).join('')}</select></td>
+      ${l.map((x, i) => `<tr><td><select data-i="${i}" data-c="app"><option value="_links" ${x.app === '_links' ? 'selected' : ''}>Sección Links (general)</option>${apps.map(a => `<option value="${a.id}" ${a.id === x.app ? 'selected' : ''}>${esc(a.nombre)}</option>`).join('')}</select></td>
         <td><input type="text" data-i="${i}" data-c="t" value="${esc(x.t)}" style="width:100%"></td><td><input type="text" data-i="${i}" data-c="url" value="${esc(x.url)}" style="width:100%"></td>
         <td><button class="btn sm" data-quita="${i}">Quitar</button></td></tr>`).join('')}</tbody></table></div>
       <div class="herr" style="margin-top:12px"><button class="btn" id="ligMas">+ Agregar liga</button><span class="esp"></span><button class="btn pri" id="ligGuardar">Guardar</button></div></div>`;
@@ -590,7 +651,7 @@ function vistaLigas() {
     document.querySelectorAll('[data-quita]').forEach(b => b.onclick = () => { l.splice(+b.dataset.quita, 1); pinta(); });
     $('#ligMas').onclick = () => { l.push({ app: apps[0].id, t: 'Nueva liga', url: 'https://' }); pinta(); };
     $('#ligGuardar').onclick = async () => {
-      const limpias = l.filter(x => x.t.trim() && /^https?:\/\//.test(x.url.trim())).map(x => ({ app: x.app, t: x.t.trim(), url: x.url.trim() }));
+      const limpias = l.filter(x => x.t.trim() && /^https?:\/\//.test(x.url.trim())).map(x => ({ app: x.app, t: x.t.trim(), url: x.url.trim(), ...(x.d ? { d: x.d } : {}) }));
       try {
         S.dir = await S.G.actualizarJSON(T.CFG.REPO_DATOS, 'directorio.json', d => { d.ligas = limpias; delete d.presentaciones; return d; }, `${S.persona.nombre.split(' ').slice(0, 2).join(' ')}: actualizó las ligas de los apartados`);
         aviso('Ligas guardadas'); pintaLado(); marcaNav('ligas');
@@ -598,6 +659,30 @@ function vistaLigas() {
     };
   };
   pinta();
+}
+
+/* ================= PRESENTACIONES Y LINKS ================= */
+const TIPOS_LIGA = [['Datacreto', 'Reportes y seguimiento en Datacreto'], ['Claude', 'Sitios de trabajo en Claude'], ['Power BI', 'Tableros de Power BI'],
+  ['Presentaciones', 'PowerPoint en SharePoint'], ['Excel', 'Archivos de Excel'], ['SharePoint', 'Carpetas y documentos'], ['Otros', 'Otras ligas']];
+const ligaHtml = x => { const a = T.APPS.find(z => z.id === x.app);
+  return `<a class="lk" href="${esc(x.url)}" target="_blank" rel="noopener"><b>${esc(x.t)}</b><span>${esc(x.d || (a ? a.nombre : ''))}</span><i>↗</i></a>`; };
+function vistaPresentaciones() {
+  // Las que viven en NUBE (RAE y las presentaciones dentro de un apartado) y las de PowerPoint en SharePoint
+  const internas = T.APPS.filter(a => a.grupo === 'Presentaciones' && rol(a.id)).map(a => ({ t: a.nombre, d: infoApp(a.id).desc, h: '#app/' + a.id, c: COLOR[a.id] || '#1414B8' }))
+    .concat(T.APPS.filter(a => rol(a.id)).flatMap(a => (a.extra || []).filter(x => /presentaci/i.test(x.et)).map(x => ({ t: 'Presentación · ' + a.nombre, d: 'Se abre dentro de ' + a.nombre, h: '#app/' + a.id, c: COLOR[a.id] || '#1414B8' }))));
+  const externas = todasLigas().filter(x => tipoLiga(x.url) === 'Presentaciones' || /presentaci/i.test(x.t)).filter((x, i, l) => l.findIndex(y => y.url === x.url) === i);
+  $('#principal').innerHTML = `<div class="vista"><h2 class="saludo" style="font-size:24px">Presentaciones</h2>
+    <p class="sub">Las que viven en NUBE se abren aquí; las de PowerPoint se abren en SharePoint con tu permiso.</p>
+    <h3 class="tit">En NUBE</h3>
+    <div class="lks">${internas.map(x => `<a class="lk int" href="${esc(x.h)}" style="--c:${x.c}"><b>${esc(x.t)}</b><span>${esc(x.d)}</span><i>→</i></a>`).join('') || '<p class="nota">Todavía no hay presentaciones en NUBE.</p>'}</div>
+    <h3 class="tit">En SharePoint</h3>
+    <div class="lks">${externas.map(ligaHtml).join('') || '<p class="nota">Agrega ligas de PowerPoint desde "Administrar ligas".</p>'}</div></div>`;
+}
+function vistaLinks() {
+  const l = todasLigas(), G = new Map(); l.forEach(x => { const k = tipoLiga(x.url); if (!G.has(k)) G.set(k, []); G.get(k).push(x); });
+  $('#principal').innerHTML = `<div class="vista"><h2 class="saludo" style="font-size:24px">Links</h2>
+    <p class="sub">Todo lo que se consulta fuera de NUBE, agrupado por dónde vive.${S.persona.admin ? ' Para agregar uno, ve a <a href="#ligas">Administrar ligas</a> y elige "Sección Links".' : ''}</p>
+    ${TIPOS_LIGA.filter(([k]) => G.has(k)).map(([k, d]) => `<h3 class="tit">${esc(k)} <small>${esc(d)}</small></h3><div class="lks">${G.get(k).map(ligaHtml).join('')}</div>`).join('')}</div>`;
 }
 
 /* ================= RUTA A DATACRETO ================= */
@@ -675,10 +760,11 @@ function vistaAccesos() {
   const sel = (p, app) => { const v = (p.apps || {})[app] || ''; return `<select data-p="${esc(p.nombre)}" data-app="${app}" class="${v === 'editar' ? 'edita' : v === 'ver' ? 'consulta' : ''}"><option value="">—</option><option value="ver" ${v === 'ver' ? 'selected' : ''}>Consulta</option><option value="editar" ${v === 'editar' ? 'selected' : ''}>Edita</option></select>`; };
   $('#principal').innerHTML = `<div class="vista"><h2 class="saludo" style="font-size:24px">Accesos</h2>
     <p class="sub">Quién ve cada tablero. Quien no tiene acceso a un tablero no lo ve en su menú ni puede abrirlo desde aquí.</p>
+    <div class="acc-eq"><b>Actualizan NUBE</b><span>${gente.filter(p => p.editaTodo).map(p => esc(p.nombre.split(' ').slice(0, 2).join(' '))).join(' · ') || 'Nadie todavía: marca "Actualiza NUBE" para que alguien suba versiones en todos los apartados'}</span></div>
     <div class="herr"><input type="search" id="accQ" placeholder="Buscar persona…" value="${esc(accFiltro)}"><span class="esp"></span><button class="btn" id="accNueva">+ Agregar persona</button><button class="btn pri" id="accGuardar">Guardar cambios</button></div>
-    <div class="tabla-wrap"><table class="t"><thead><tr><th>Persona</th>${T.APPS.map(a => `<th>${esc(a.nombre)}</th>`).join('')}<th>Administra</th><th>Iniciales en el pipeline</th></tr></thead><tbody>
+    <div class="tabla-wrap"><table class="t"><thead><tr><th>Persona</th>${T.APPS.map(a => `<th>${esc(a.nombre)}</th>`).join('')}<th title="Sube nuevas versiones y edita en todos los apartados">Actualiza NUBE</th><th>Administra</th><th>Iniciales en el pipeline</th></tr></thead><tbody>
     ${gente.filter(p => !accFiltro || norm(p.nombre).includes(norm(accFiltro))).map(p => `<tr><td><b>${esc(p.nombre)}</b></td>${T.APPS.map(a => `<td>${sel(p, a.id)}</td>`).join('')}
-      <td><input type="checkbox" data-admin="${esc(p.nombre)}" ${p.admin ? 'checked' : ''}></td><td><input type="text" data-ini="${esc(p.nombre)}" value="${esc(p.ini || '')}" size="6"></td></tr>`).join('')}
+      <td><input type="checkbox" data-edita="${esc(p.nombre)}" ${p.editaTodo ? 'checked' : ''}></td><td><input type="checkbox" data-admin="${esc(p.nombre)}" ${p.admin ? 'checked' : ''}></td><td><input type="text" data-ini="${esc(p.nombre)}" value="${esc(p.ini || '')}" size="6"></td></tr>`).join('')}
     </tbody></table></div>
     <p class="nota">El Pipeline y el Presupuesto también tienen su propia lista de acceso. Si agregas a alguien nuevo a esos dos, avísame para sumarlo también ahí; el Reporte y la Evaluación solo dependen de esta lista.</p></div>`;
   $('#accQ').oninput = e => { accFiltro = e.target.value; vistaAccesos(); $('#accQ').focus(); $('#accQ').setSelectionRange(accFiltro.length, accFiltro.length); };
@@ -688,6 +774,7 @@ function vistaAccesos() {
     s.className = s.value === 'editar' ? 'edita' : s.value === 'ver' ? 'consulta' : '';
   });
   document.querySelectorAll('[data-admin]').forEach(c => c.onchange = () => { S.dir.personas.find(x => x.nombre === c.dataset.admin).admin = c.checked; });
+  document.querySelectorAll('[data-edita]').forEach(c => c.onchange = () => { const p = S.dir.personas.find(x => x.nombre === c.dataset.edita); if (c.checked) p.editaTodo = true; else delete p.editaTodo; });
   document.querySelectorAll('[data-ini]').forEach(c => c.onchange = () => { S.dir.personas.find(x => x.nombre === c.dataset.ini).ini = c.value.trim().toUpperCase() || undefined; });
   $('#accNueva').onclick = () => {
     const n = prompt('Nombre completo de la persona');

@@ -22,9 +22,9 @@
   // Catálogo de apps. Lo editable (estado, ruta a Datacreto, descripción) vive en directorio.json
   const APPS = [
     { id: 'agenda-dir', grupo: 'Agenda', nombre: 'Agenda 2027', area: 'Dirección', icono: 'seguridad',
-      desc: 'Calendario, cuenta regresiva, roadmap y entregables de Kike y Dany', url: 'agenda-direccion/', repo: CFG.REPO_DATOS, ruta: 'agenda', privado: 'agenda/agenda.html',
+      desc: 'Calendario, cuenta regresiva, roadmap y entregables de Enrique y Daniela', url: 'agenda-direccion/', repo: CFG.REPO_DATOS, ruta: 'agenda', privado: 'agenda/agenda.html',
       memoria: { clave: 'agenda_direccion_v1', ruta: 'agenda/agenda_datos.json' }, estado: 'En uso', datacreto: 'Por enviar' },
-    { id: 'rae27', grupo: 'Agenda', nombre: 'RAE 2027', area: 'Dirección', icono: 'rae27',
+    { id: 'rae27', grupo: 'Presentaciones', nombre: 'RAE 2027', area: 'Dirección', icono: 'rae27',
       desc: 'Presentación de Construcción para la RAE 2027', url: 'rae27/', repo: CFG.REPO_DATOS, ruta: 'rae27', privado: 'rae27/rae27.html', adminEdita: true, enPartes: true,
       estado: 'En uso', datacreto: 'Por enviar' },
     // El Pipeline ya no es apartado propio: es la primera pestaña de cada negocio (se queda para permisos y sesión)
@@ -111,6 +111,11 @@
         if (!r.ok) throw err(r, path);
         return new Uint8Array(await r.arrayBuffer());
       },
+      async bytesEn(repo, path, ref) {  // el archivo como estaba en una versión (commit) anterior
+        const r = await realFetch(`${base(repo)}/contents/${cpath(path)}?ref=${encodeURIComponent(ref)}`, { headers: H({ Accept: 'application/vnd.github.raw+json' }), cache: 'no-store' });
+        if (!r.ok) throw err(r, path);
+        return new Uint8Array(await r.arrayBuffer());
+      },
       async lista(repo, path) {       // contenido de una carpeta ([] si no existe)
         const r = await realFetch(`${base(repo)}/contents/${cpath(path)}?ref=${CFG.BRANCH}`, { headers: H(), cache: 'no-store' });
         if (r.status === 404) return [];
@@ -180,6 +185,7 @@
     // Quien administra ve todo; editar, solo donde se le dio permiso de editar
     // (o en los apartados marcados adminEdita, que solo carga quien administra)
     const a = APPS.find(x => x.id === app);
+    if (p.editaTodo) return 'editar';   // quien actualiza NUBE sube versiones en todos los apartados
     return (p.apps || {})[app] || (p.admin ? (a && a.adminEdita ? 'editar' : 'ver') : null);
   }
   function cerrarSesion() {
@@ -187,7 +193,7 @@
   }
   // Escribe las sesiones de las apps a las que la persona tiene acceso (mismo dominio github.io)
   function sesionesApps(persona, token) {
-    const ok = a => persona.admin || (persona.apps || {})[a];
+    const ok = a => persona.admin || persona.editaTodo || (persona.apps || {})[a];
     if (ok('pipeline') && persona.ini) ls.set(CFG.SESION_PIPELINE, { iniciales: persona.ini, token });
     else ls.del(CFG.SESION_PIPELINE);
     if (ok('presupuesto') && persona.presupuesto) ls.set(CFG.SESION_PRESUPUESTO, { user: persona.presupuesto, token });
