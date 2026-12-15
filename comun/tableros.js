@@ -24,9 +24,6 @@
     { id: 'agenda-dir', grupo: 'Agenda', nombre: 'Agenda 2027', area: 'Dirección', icono: 'seguridad',
       desc: 'Calendario, cuenta regresiva, roadmap y entregables de Enrique y Daniela', url: 'agenda-direccion/', repo: CFG.REPO_DATOS, ruta: 'agenda', privado: 'agenda/agenda.html',
       memoria: { clave: 'agenda_direccion_v1', ruta: 'agenda/agenda_datos.json' }, estado: 'En uso', datacreto: 'Por enviar' },
-    { id: 'rae27', grupo: 'Presentaciones', nombre: 'RAE 2027', area: 'Dirección', icono: 'rae27',
-      desc: 'Presentación de Construcción para la RAE 2027', url: 'rae27/', repo: CFG.REPO_DATOS, ruta: 'rae27', privado: 'rae27/rae27.html', adminEdita: true, enPartes: true,
-      estado: 'En uso', datacreto: 'Por enviar' },
     // El Pipeline ya no es apartado propio: es la primera pestaña de cada negocio (se queda para permisos y sesión)
     { id: 'pipeline', oculto: true, nombre: 'Pipeline', area: 'Negocios', icono: 'pipeline',
       desc: 'Obras, licitaciones, mensualizado y presupuesto 2027', url: '/pipeline-construccion/', repo: 'pipeline-datos', ruta: 'data.json',
@@ -46,6 +43,9 @@
     { id: 'pep', grupo: 'Desarrollo de segmento', nombre: 'PEP/PEC', area: 'Desarrollo de segmento', icono: 'pep',
       desc: 'Plan Estratégico de Plaza 2027 · resultados del ejercicio nacional', url: 'pep/', repo: CFG.REPO_DATOS, ruta: 'pep', privado: 'pep/reporte.html',
       estado: 'En uso', datacreto: 'Por enviar' },
+    { id: 'rae27', grupo: 'Desarrollo de segmento', nombre: 'RAE 2027', area: 'Desarrollo de segmento', icono: 'rae27',
+      desc: 'Presentación de Construcción para la RAE 2027', url: 'rae27/', repo: CFG.REPO_DATOS, ruta: 'rae27', privado: 'rae27/rae27.html', adminEdita: true, enPartes: true,
+      estado: 'En uso', datacreto: 'Por enviar' },
     { id: 'seg-congruencia', grupo: 'Seguridad', nombre: 'Iniciativa Congruencia', area: 'Seguridad', icono: 'seguridad',
       desc: 'Ejerciendo liderazgo · rutinas de seguridad por gerente, ubicación y persona', url: 'seguridad-congruencia/', repo: CFG.REPO_DATOS, ruta: 'seguridad',
       privado: 'seguridad/congruencia.html', memoria: { clave: 'congruencia_construccion_v2', ruta: 'seguridad/congruencia_v2_datos.json' }, estado: 'En uso', datacreto: 'Por enviar' },
@@ -53,7 +53,11 @@
       desc: 'Indicadores integrales VFL, NMHA y Toma 5 por gerencia, proyecto y jefe, y cuadre de personal meta', url: 'seguridad-agenda/', repo: CFG.REPO_DATOS, ruta: 'seguridad', privado: 'seguridad/agenda.html',
       memoria: { clave: 'agenda_lideres_v1', ruta: 'seguridad/agenda_datos.json' }, estado: 'En uso', datacreto: 'Por enviar' },
     { id: 'flota', grupo: 'Mantenimiento', nombre: 'Mapeo de flota', area: 'Mantenimiento', icono: 'flota',
-      desc: 'Equipos por tipo, demanda del pipeline y propuesta de desincorporación', url: 'mapeo-flota/', repo: CFG.REPO_DATOS, ruta: 'mapeo-flota', privado: 'mapeo-flota/reporte.html', extra: [{ ruta: 'mapeo-flota/presentacion.html', et: 'Nueva presentación' }],
+      desc: 'Equipos por tipo, demanda del pipeline y propuesta de desincorporación', url: 'mapeo-flota/', repo: CFG.REPO_DATOS, ruta: 'mapeo-flota', privado: 'mapeo-flota/reporte.html',
+      estado: 'En uso', datacreto: 'Por enviar' },
+    // La presentación del mapeo es su propio apartado (antes era una pestaña): se ve a pantalla completa y entra con el permiso de Mapeo de flota
+    { id: 'flota-pres', grupo: 'Mantenimiento', nombre: 'Presentación de flota', area: 'Mantenimiento', icono: 'flota', permisoDe: 'flota',
+      desc: 'Presentación ejecutiva del mapeo de flota, a pantalla completa', url: 'presentacion-flota/', repo: CFG.REPO_DATOS, ruta: 'mapeo-flota', privado: 'mapeo-flota/presentacion.pdf', acepta: '.pdf',
       estado: 'En uso', datacreto: 'Por enviar' }
   ];
   const PROXIMAS = [
@@ -182,6 +186,8 @@
   function rolEn(app) {
     const p = permisos();
     if (!p) return null;
+    const ap = APPS.find(x => x.id === app); if (ap && ap.permisoDe) app = ap.permisoDe;
+    if (p.admin) return 'editar';
     // Quien administra ve todo; editar, solo donde se le dio permiso de editar
     // (o en los apartados marcados adminEdita, que solo carga quien administra)
     const a = APPS.find(x => x.id === app);

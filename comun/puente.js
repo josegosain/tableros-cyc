@@ -535,7 +535,7 @@
     try { tituloSeguridad(); } catch (e) { console.warn(e); }
     try { encabezado(); } catch (e) { console.warn(e); }
     if (APP === 'reporte') try { versionesLimpias(); } catch (e) { console.warn(e); }
-    if (APP === 'flota') { let n = 0; const t = setInterval(async () => { if (await presentacionFlota() || ++n > 40) clearInterval(t); }, 250); }
+    // La presentación ya no es pestaña del Mapeo de flota: es el apartado "Presentación de flota" (presentacion-flota/)
     if (APP === 'reporte' && rol === 'editar') {
       const b = document.getElementById('btnActualizar');
       if (b) b.addEventListener('click', () => setTimeout(panelArchivos, 50));

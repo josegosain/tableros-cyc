@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Presentación de flota · NUBE</title>
+<script src="../comun/tableros.js"></script>
+<script src="../comun/puente.js" data-app="flota-pres"></script>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  html, body { margin: 0; height: 100%; background: #05083a; color: #c9cbf6; font-family: Outfit, 'Segoe UI', sans-serif; overflow: hidden; }
+  #msg { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 40px; }
+  #msg h2 { color: #fff; margin: 0 0 8px; font-weight: 600; }
+  #esc { position: absolute; inset: 0 0 56px 0; display: grid; place-items: center; }
+  #esc canvas, #esc img { display: block; max-width: 100%; max-height: 100%; box-shadow: 0 18px 50px rgba(0, 0, 0, .45); border-radius: 4px; background: #fff; }
+  #bar { position: absolute; left: 0; right: 0; bottom: 0; height: 56px; display: flex; align-items: center; justify-content: center; gap: 10px; }
+  #bar button { font: 600 13px Outfit, sans-serif; border: 1px solid rgba(255, 255, 255, .25); background: rgba(255, 255, 255, .08); color: #fff; border-radius: 9px; padding: 8px 14px; cursor: pointer; min-width: 44px; }
+  #bar button:hover { background: rgba(255, 255, 255, .18); }
+  #n { font-weight: 600; color: #fff; min-width: 64px; text-align: center; }
+  .zona { position: absolute; top: 0; bottom: 56px; width: 30%; cursor: pointer; }
+  .zona.a { left: 0; } .zona.s { right: 0; }
+  :fullscreen #esc { inset: 0; } :fullscreen #bar { opacity: 0; transition: opacity .3s; } :fullscreen #bar:hover { opacity: 1; }
+</style>
+</head>
+<body>
+<div id="msg"><div><h2>Cargando la presentación de flota…</h2><p id="sub"></p></div></div>
+<div id="esc" hidden></div>
+<div class="zona a" hidden title="Anterior"></div><div class="zona s" hidden title="Siguiente"></div>
+<div id="bar" hidden><button id="ant" title="Anterior (←)">‹</button><span id="n"></span><button id="sig" title="Siguiente (→)">›</button><button id="full" title="Pantalla completa (F)">Pantalla completa</button></div>
+<script>
+/* La presentación vive en el repositorio privado. Se sube como PDF exportado de PowerPoint (conserva Outfit y el formato).
+   Si todavía no hay PDF, se muestra la versión anterior (mapeo-flota/presentacion.html, láminas en imagen). */
+(async function () {
+  const REPO = TABLEROS.CFG.REPO_DATOS, $ = s => document.querySelector(s);
+  const esc = $('#esc'); let i = 0, total = 0, pinta = () => {};
+  const arranca = () => {
+    $('#msg').hidden = true; esc.hidden = false; $('#bar').hidden = false; document.querySelectorAll('.zona').forEach(z => z.hidden = false);
+    const ir = k => { i = Math.max(0, Math.min(total - 1, k)); $('#n').textContent = `${i + 1} / ${total}`; pinta(); };
+    $('#ant').onclick = () => ir(i - 1); $('#sig').onclick = () => ir(i + 1);
+    document.querySelector('.zona.a').onclick = () => ir(i - 1); document.querySelector('.zona.s').onclick = () => ir(i + 1);
+    $('#full').onclick = () => { const d = document.documentElement; (document.fullscreenElement ? document.exitFullscreen() : (d.requestFullscreen || d.webkitRequestFullscreen).call(d)).catch?.(() => {}); };
+    document.addEventListener('keydown', e => {
+      if (['ArrowRight', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); ir(i + 1); }
+      if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); ir(i - 1); }
+      if (e.key === 'f' || e.key === 'F') $('#full').click();
+    });
+    let t = null; window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(pinta, 120); });
+    ir(0);
+  };
+  try {
+    const hayPdf = await PUENTE.G.meta(REPO, 'mapeo-flota/presentacion.pdf');
+    if (hayPdf) {
+      $('#sub').textContent = 'Preparando las láminas…';
+      await new Promise((ok, mal) => { const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js'; s.onload = ok; s.onerror = () => mal(new Error('No cargó el lector de PDF')); document.head.appendChild(s); });
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      const bytes = await PUENTE.G.bytes(REPO, 'mapeo-flota/presentacion.pdf');
+      const pdf = await pdfjsLib.getDocument({ data: bytes }).promise;
+      total = pdf.numPages;
+      const cv = document.createElement('canvas'); esc.appendChild(cv);
+      let tarea = null;
+      // Cada lámina se dibuja al tamaño de la pantalla (nítida también en pantallas de alta densidad)
+      pinta = async () => {
+        const pg = await pdf.getPage(i + 1), v0 = pg.getViewport({ scale: 1 });
+        const escala = Math.min(esc.clientWidth / v0.width, esc.clientHeight / v0.height), dpr = window.devicePixelRatio || 1;
+        const v = pg.getViewport({ scale: escala * dpr });
+        cv.width = v.width; cv.height = v.height; cv.style.width = (v.width / dpr) + 'px'; cv.style.height = (v.height / dpr) + 'px';
+        if (tarea) try { tarea.cancel(); } catch (e) { /* sin acción */ }
+        tarea = pg.render({ canvasContext: cv.getContext('2d'), viewport: v });
+        try { await tarea.promise; } catch (e) { /* se canceló por otra lámina */ }
+      };
+      arranca(); return;
+    }
+    const html = await PUENTE.G.texto(REPO, 'mapeo-flota/presentacion.html');
+    if (!html) { $('#msg').innerHTML = '<div><h2>Todavía no se sube la presentación de flota</h2><p>Expórtala de PowerPoint como PDF y súbela con <b>⇪ Nueva versión</b>, en el menú de la izquierda.</p></div>'; return; }
+    const imgs = [...new DOMParser().parseFromString(html, 'text/html').querySelectorAll('img')].map(x => x.getAttribute('src')).filter(Boolean);
+    total = imgs.length; const im = document.createElement('img'); im.alt = 'Lámina'; esc.appendChild(im);
+    pinta = () => { im.src = imgs[i]; };
+    arranca();
+  } catch (e) { $('#msg').innerHTML = '<div><h2>No se pudo cargar la presentación</h2><p>' + String(e.message).replace(/</g, '&lt;') + '</p></div>'; }
+})();
+</script>
+</body>
+</html>
