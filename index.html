@@ -276,7 +276,7 @@ const rol = id => { if (!S.persona) return null; const a = T.APPS.find(x => x.id
 // Los negocios se ven con el permiso del reporte o con el del pipeline (que es su primera pestaña)
 const misApps = () => T.APPS.filter(a => !a.oculto && (rol(a.id) || (a.negocio && rol('pipeline'))));
 const infoApp = id => Object.assign({}, T.APPS.find(a => a.id === id) || T.PROXIMAS.find(a => a.id === id), ((S.dir && S.dir.apps) || {})[id] || {});
-function urlApp(a) { return /^\//.test(a.url) ? location.origin + a.url : new URL(a.url, location.href).href; }
+function urlApp(a) { return /^\//.test(a.url) ? ((window.NUBE_PRUEBA && NUBE_PRUEBA.raiz) || location.origin + '/') + a.url.slice(1) : new URL(a.url, location.href).href; }
 const mesAnterior = () => { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - 1); return d.toISOString().slice(0, 7); };
 const etqMes = ym => { const [y, m] = ym.split('-'); return `${MESES[+m - 1]} ${y}`; };
 

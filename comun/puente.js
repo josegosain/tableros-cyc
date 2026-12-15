@@ -20,10 +20,12 @@
   const rolPipe = T.rolEn('pipeline');
   const soloPipe = !!(NEGOCIO[APP] && !rol && rolPipe);
   const casa = '../?app=' + encodeURIComponent(APP || '');
+  // Raíz del sitio: en GitHub Pages es el dominio; en la versión de trabajo (artefacto) la da el modo prueba
+  const SITIO = (window.NUBE_PRUEBA && window.NUBE_PRUEBA.raiz) || location.origin + '/';
 
   // Sin sesión o sin permiso: de regreso a la casa
   if (!ses || !ses.token || (!rol && !soloPipe)) {
-    try { (window.top || window).location.href = new URL(casa, location.href).href; } catch (e) { location.href = casa; }
+    try { (window.NUBE_PRUEBA ? window : (window.top || window)).location.href = new URL(casa, location.href).href; } catch (e) { location.href = casa; }
     document.documentElement.innerHTML = '<body style="font-family:sans-serif;padding:40px;color:#565b85">Entrando a NUBE…</body>';
     throw new Error('Sin acceso a ' + APP);
   }
@@ -262,7 +264,7 @@
       try {
         if (APP === 'reporte') pintaPptoConstruccion(box, await datosPptoConstruccion());
         else {
-          box.innerHTML = `<iframe title="Ppto. 2027 · Soluciones" src="${location.origin}/presupuesto-2027/?embebido=1" style="width:100%;border:0;display:block;background:#fff"></iframe>`;
+          box.innerHTML = `<iframe title="Ppto. 2027 · Soluciones" src="${SITIO}presupuesto-2027/?embebido=1" style="width:100%;border:0;display:block;background:#fff"></iframe>`;
           const f = box.querySelector('iframe'), alto = () => { f.style.height = Math.max(480, window.innerHeight - box.getBoundingClientRect().top - 4) + 'px'; };
           alto(); window.addEventListener('resize', alto);
         }
@@ -390,7 +392,7 @@
   // ---------- Pestañas que NUBE agrega a un reporte (Pipeline, Chequeo semanal) ----------
   // Un solo control para todas: la activa se muestra y las vistas del reporte se esconden con una clase,
   // sin tocar cómo las maneja el propio reporte.
-  const urlPipeline = () => `${location.origin}/pipeline-construccion/?direccion=${encodeURIComponent(NEGOCIO[APP])}&embebido=1`;
+  const urlPipeline = () => `${SITIO}pipeline-construccion/?direccion=${encodeURIComponent(NEGOCIO[APP])}&embebido=1`;
   const EXTRAS = [];
   function controlExtras(nav) {
     if (nav.__extras) return; nav.__extras = true;

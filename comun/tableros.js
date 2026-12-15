@@ -4,12 +4,21 @@
    de datos en GitHub. Lo usan la casa (index.html) y el puente de las
    apps que viven aquí (puente.js).
    ===================================================================== */
+// Versión de trabajo (artefacto "NUBE · fuentes" en Claude): fuera de github.io NUBE corre con un GitHub
+// de prueba (prueba/simulador.js, que solo existe en el artefacto). En josegosain.github.io no hace nada.
+(function () {
+  try {
+    const yo = document.currentScript;
+    if (yo && yo.src && !window.NUBE_PRUEBA && !/\.github\.io$/i.test(location.hostname) && /^https?:$/.test(location.protocol))
+      document.write('<script src="' + new URL('../../prueba/simulador.js', yo.src).href + '"><\/script>');
+  } catch (e) { /* sin acción */ }
+})();
 (function () {
   'use strict';
   const CFG = {
     // Dueño de los repositorios: sale de la dirección de la página (usuario.github.io),
     // así NUBE sigue funcionando si los repositorios cambian de cuenta u organización
-    OWNER: (() => { try { const m = /^([a-z0-9-]+)\.github\.io$/i.exec(location.hostname); return m ? m[1] : 'MajoSulvaran'; } catch (e) { return 'MajoSulvaran'; } })(),
+    OWNER: (() => { try { const m = /^([a-z0-9-]+)\.github\.io$/i.exec(location.hostname); return m ? m[1] : 'josegosain'; } catch (e) { return 'josegosain'; } })(),
     REPO_DATOS: 'tableros-cyc-datos',          // privado: directorio, Reporte, Evaluación, archivos
     BRANCH: 'main',
     SESION: 'tableros_cyc_sesion_v1',          // { nombre, token }
@@ -89,7 +98,8 @@
     for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
     return out;
   }
-  const realFetch = window.fetch.bind(window);
+  const fetchNativo = window.fetch.bind(window);
+  const realFetch = (url, opts) => (window.NUBE_PRUEBA ? window.NUBE_PRUEBA.fetch(url, opts) : fetchNativo(url, opts));
 
   function gh(token) {
     const H = extra => Object.assign({ Authorization: 'Bearer ' + token, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' }, extra || {});
