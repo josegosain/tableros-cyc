@@ -277,12 +277,12 @@
 
   // ---------- Encabezado único (estilo Ppto 2027) y limpieza visual por tablero ----------
   const ENC = {
-    reporte: { t: 'Contratista General', s: 'Infraestructura Pesada', antes: '.topbar',
+    reporte: { t: 'Constructor General', s: 'Infraestructura Pesada', antes: '.topbar',
       css: '.topbar .crumb,#pageTitle{display:none!important}.topbar{padding-top:0!important}.switcher button[data-view="venta"]{display:none!important}'
         + '.tabrow{flex-wrap:nowrap!important;gap:8px!important;align-items:center!important}.tabrow .switcher{flex:1 1 auto;min-width:0}'
         + '.tabrow .switcher button{padding:9px 11px 8px!important}.tabrow #btnPrint{margin:0!important;padding:3px 8px!important;flex:none}.tabrow #btnActualizar{flex:none;margin-left:4px}'
         + '#pageSub:empty{display:none!important}.topbar p{padding:3px 0 5px!important;min-height:0!important}.extra-on #pageSub{display:none!important}' },
-    soluciones: { t: 'Contratista Especializado', s: 'Soluciones Integrales', antes: '.switcher',
+    soluciones: { t: 'Constructor Especializado', s: 'Soluciones Integrales', antes: '.switcher',
       css: `header.hero{display:none!important}
         .switcher{background:#fff!important;box-shadow:0 1px 0 #e2e4f2!important;padding:0 16px!important;gap:2px!important}
         .switcher button{flex:none!important;font-size:.85rem!important;font-weight:600!important;padding:10px 14px 8px!important;border-radius:0!important;
@@ -499,7 +499,7 @@
     limpia();
     new MutationObserver(limpia).observe(document.body, { childList: true, subtree: true });
   }
-  const TIT_SEG = { 'seg-congruencia': ['Ejerciendo liderazgo', 'Rutinas de seguridad'], 'seg-agenda': ['Agenda de líderes', 'Seguridad · Construcción'] };
+  const TIT_SEG = { 'seg-congruencia': ['Ejerciendo liderazgo', 'Rutinas de seguridad'], 'seg-agenda': ['Indicadores Leading', 'Seguridad · Construcción'] };
   function tituloSeguridad() {
     if (!TIT_SEG[APP]) return;
     const st = document.createElement('style'); st.textContent = '#gPer{overflow-y:auto;overflow-x:hidden}#lPer{flex:none;position:relative;background:#fff;padding-top:6px}.ud{min-height:46px}'; document.head.appendChild(st);
