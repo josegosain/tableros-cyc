@@ -55,7 +55,7 @@
     { id: 'rae27', grupo: 'Desarrollo de segmento', nombre: 'RAE 2027', area: 'Desarrollo de segmento', icono: 'rae27',
       desc: 'Presentación de Construcción para la RAE 2027', url: 'rae27/', repo: CFG.REPO_DATOS, ruta: 'rae27', privado: 'rae27/rae27.html', adminEdita: true, enPartes: true,
       estado: 'En uso', datacreto: 'Por enviar' },
-    { id: 'rac27', grupo: 'Desarrollo de segmento', nombre: "RAC 27'", area: 'Desarrollo de segmento', icono: 'rae27',
+    { id: 'rac27', grupo: 'Desarrollo de segmento', nombre: 'RAC 2027', area: 'Desarrollo de segmento', icono: 'rae27',
       desc: 'Reunión Anual de Construcción 2027: seguridad, resultados 2026, objetivos 2027, juntas, contratos y lecciones aprendidas', url: 'rac27/', repo: CFG.REPO_DATOS, ruta: 'rac27', privado: 'rac27/rac27.html',
       estado: 'En uso', datacreto: 'Por enviar' },
     { id: 'seg-congruencia', grupo: 'Seguridad', nombre: 'Iniciativa Congruencia', area: 'Seguridad', icono: 'seguridad',
