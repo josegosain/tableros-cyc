@@ -205,19 +205,30 @@
     // (o en los apartados marcados adminEdita, que solo carga quien administra)
     const a = APPS.find(x => x.id === app);
     if (p.editaTodo) return 'editar';   // quien actualiza NUBE sube versiones en todos los apartados
+    // Consulta todo (VP, directores, gerentes): ve todos los apartados, también los que se agreguen después; edita solo donde se le dio Edita
+    if (p.verTodo) return (p.apps || {})[app] === 'editar' ? 'editar' : 'ver';
     return (p.apps || {})[app] || (p.admin ? (a && a.adminEdita ? 'editar' : 'ver') : null);
+  }
+  // Pipeline de un solo negocio: pipeSolo = 'reporte' (Constructor General) o 'cn' (Cuentas Nacionales)
+  const DIR_NEGOCIO = { reporte: 'Infraestructura Pesada', cn: 'Cuentas Nacionales' };
+  function pipeEn(app) {
+    const p = permisos(), r = rolEn('pipeline');
+    if (!r || !p || !p.pipeSolo || p.admin || p.editaTodo || p.verTodo) return r;
+    return p.pipeSolo === app ? r : null;
   }
   function cerrarSesion() {
     [CFG.SESION, CFG.PERMISOS, CFG.SESION_PIPELINE, CFG.SESION_PRESUPUESTO].forEach(ls.del);
   }
   // Escribe las sesiones de las apps a las que la persona tiene acceso (mismo dominio github.io)
   function sesionesApps(persona, token) {
-    const ok = a => persona.admin || persona.editaTodo || (persona.apps || {})[a];
-    if (ok('pipeline') && persona.ini) ls.set(CFG.SESION_PIPELINE, { iniciales: persona.ini, token });
+    const ok = a => persona.admin || persona.editaTodo || persona.verTodo || (persona.apps || {})[a];
+    // Sin iniciales capturadas, se arman con su nombre (Enrique Rodríguez Quintanilla → ERQ) para que el Pipeline no pida acceso aparte
+    const ini = persona.ini || String(persona.nombre || '').split(/\s+/).filter(w => /^[A-ZÁÉÍÓÚÑ]/.test(w)).map(w => w[0]).join('').toUpperCase();
+    if (ok('pipeline') && ini) ls.set(CFG.SESION_PIPELINE, { iniciales: ini, token });
     else ls.del(CFG.SESION_PIPELINE);
     if (ok('presupuesto') && persona.presupuesto) ls.set(CFG.SESION_PRESUPUESTO, { user: persona.presupuesto, token });
     else ls.del(CFG.SESION_PRESUPUESTO);
   }
 
-  window.TABLEROS = { CFG, APPS, PROXIMAS, ls, gh, sesion, permisos, rolEn, cerrarSesion, sesionesApps, b64encodeBytes, b64decodeBytes, realFetch };
+  window.TABLEROS = { CFG, APPS, PROXIMAS, ls, gh, sesion, permisos, rolEn, pipeEn, DIR_NEGOCIO, cerrarSesion, sesionesApps, b64encodeBytes, b64decodeBytes, realFetch };
 })();

@@ -203,7 +203,7 @@ const T = window.TABLEROS;
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const norm = v => String(v || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
-const NOMBRES_BASE = ["Alejandro Jimenez Correa", "Alejandro Serrano Herrera", "Alejandro Treviño Cansino", "Ana Maria Fragoso Lejarza", "Angel Pasta Caballero", "Araceli Samantha Mendoza Acero", "Armando Albarran Luna", "Carlos Antonio Ramos Galvan", "Daniel David Lopez Gregorio", "Daniela Reyna Lozano", "Enrique Chirino Andalco", "Enrique Rodríguez Quintanilla", "Erick Arturo Gonzalez Hernandez", "Erick Salvador Rodriguez Altamirano", "Fernando Elizondo Garcia", "Fernando Reyes Bojorges", "Francisco Ruiz", "Gerardo Castellanos Gomez", "Guillermo Isauro Laserna Peraza", "Gustavo Flores Soto", "Hugo Alberto Ramírez Hanon", "Jesús Guadalupe Piña Carrillo", "Jose Daniel Damazo Ordoñez", "José Manuel Soberanes Sanchez", "José Miguel López Gosain", "Luis Carlos Delgado Chavez", "Manuel Humberto Ortiz M.", "Marcelo Montelongo Cepeda", "Maria De Los Angeles Salazar Jimenez", "Maria Jose Castro Cervantes", "Maribel Lorencez Romero", "María Fernanda Ramírez Castillo", "María José Sulvarán Álvarez", "Nancy Lizbeth Acosta Lugo", "Sahyra Araceli Arceo Huerta", "Uriel Cruz Acosta", "Valeria Estefany Garcia Namour", "Valeria Hernandez Hinojosa", "Vency Jeanett Marin Barranco", "Yaressi Alejandra Treviño Garza"];   // para el acceso; la lista vigente vive en directorio.json
+const NOMBRES_BASE = ["Alejandro Jimenez Correa", "Alejandro Serrano Herrera", "Alejandro Treviño Cansino", "Ana Maria Fragoso Lejarza", "Angel Pasta Caballero", "Araceli Samantha Mendoza Acero", "Blanca Fernanda Arce Vazquez", "Armando Albarran Luna", "Carlos Antonio Ramos Galvan", "Daniel David Lopez Gregorio", "Daniela Reyna Lozano", "Enrique Chirino Andalco", "Enrique Rodríguez Quintanilla", "Erick Arturo Gonzalez Hernandez", "Erick Salvador Rodriguez Altamirano", "Fernando Elizondo Garcia", "Fernando Reyes Bojorges", "Francisco Ruiz", "Gerardo Castellanos Gomez", "Guillermo Isauro Laserna Peraza", "Gustavo Flores Soto", "Hugo Alberto Ramírez Hanon", "Jesús Guadalupe Piña Carrillo", "Jose Daniel Damazo Ordoñez", "José Manuel Soberanes Sanchez", "José Miguel López Gosain", "Luis Carlos Delgado Chavez", "Manuel Humberto Ortiz M.", "Marcelo Montelongo Cepeda", "Miguel Salvador Garza Zambrano", "Maria De Los Angeles Salazar Jimenez", "Maria Jose Castro Cervantes", "Maribel Lorencez Romero", "María Fernanda Ramírez Castillo", "María José Sulvarán Álvarez", "Nancy Lizbeth Acosta Lugo", "Sahyra Araceli Arceo Huerta", "Uriel Cruz Acosta", "Valeria Estefany Garcia Namour", "Valeria Hernandez Hinojosa", "Vency Jeanett Marin Barranco", "Yaressi Alejandra Treviño Garza", "Yuri De Los Santos Llamas"];   // para el acceso; la lista vigente vive en directorio.json
 // Ligas externas de cada apartado (Excel, Power BI, presentaciones): se ven debajo del apartado al que pertenecen
 const LIGAS_BASE = [
   { app: 'reporte', t: 'Presentación quincenal', url: 'https://cemex-my.sharepoint.com/:p:/r/personal/valeria_hernandez_cemex_com/_layouts/15/Doc.aspx?sourcedoc=%7B70735AD9-D1B8-400B-9911-387122D1CDA9%7D&file=Presentaci%25u00f3n%20Quincenal%20Construcci%25u00f3n.pptx&action=edit&mobileredirect=true' },
@@ -272,9 +272,15 @@ const iniciales = n => String(n || '').split(' ').filter(w => /^[A-ZÁÉÍÓÚÑ
 // Quien actualiza NUBE (editaTodo) sube versiones en todos los apartados; quien administra edita donde se le dio permiso
 // Quien administra o actualiza NUBE edita y sube versiones en todos los apartados; permisoDe = el apartado usa el permiso de otro
 const rol = id => { if (!S.persona) return null; const a = T.APPS.find(x => x.id === id); if (a && a.permisoDe) id = a.permisoDe;
-  return (S.persona.editaTodo || S.persona.admin) ? 'editar' : ((S.persona.apps || {})[id] || null); };
+  if (S.persona.editaTodo || S.persona.admin) return 'editar';
+  // Consulta todo: ve todos los apartados (también los nuevos); edita solo donde se le marcó Edita
+  if (S.persona.verTodo) return (S.persona.apps || {})[id] === 'editar' ? 'editar' : 'ver';
+  return (S.persona.apps || {})[id] || null; };
 // Los negocios se ven con el permiso del reporte o con el del pipeline (que es su primera pestaña)
-const misApps = () => T.APPS.filter(a => !a.oculto && (rol(a.id) || (a.negocio && rol('pipeline'))));
+// Quien solo ve el Pipeline de un negocio (pipeSolo) no ve el del otro
+const solo = () => (S.persona && !S.persona.admin && !S.persona.editaTodo && !S.persona.verTodo && S.persona.pipeSolo) || null;
+const pipeDe = id => rol('pipeline') && (!solo() || solo() === id);
+const misApps = () => T.APPS.filter(a => !a.oculto && (rol(a.id) || (a.negocio && pipeDe(a.id))));
 const infoApp = id => Object.assign({}, T.APPS.find(a => a.id === id) || T.PROXIMAS.find(a => a.id === id), ((S.dir && S.dir.apps) || {})[id] || {});
 function urlApp(a) { return /^\//.test(a.url) ? ((window.NUBE_PRUEBA && NUBE_PRUEBA.raiz) || location.origin + '/') + a.url.slice(1) : new URL(a.url, location.href).href; }
 const mesAnterior = () => { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - 1); return d.toISOString().slice(0, 7); };
@@ -294,11 +300,11 @@ async function entrar(nombre, token, recordar, auto) {
     if (!dir) throw Object.assign(new Error('Falta directorio.json en el repositorio de datos'), { falta: true });
     const persona = (dir.personas || []).find(p => norm(p.nombre) === norm(nombre));
     if (!persona) throw Object.assign(new Error('Tu nombre no está en la lista de accesos. Pídele acceso a María José o a José Miguel.'), { sinAcceso: true });
-    const apps = (persona.admin || persona.editaTodo) ? T.APPS.map(a => a.id) : Object.keys(persona.apps || {}).filter(k => persona.apps[k]);
+    const apps = (persona.admin || persona.editaTodo || persona.verTodo) ? T.APPS.map(a => a.id) : Object.keys(persona.apps || {}).filter(k => persona.apps[k]);
     if (!apps.length) throw Object.assign(new Error('Todavía no tienes tableros asignados.'), { sinAcceso: true });
     S = { ...S, G, dir, persona, ses: { nombre: persona.nombre, token } };
     T.ls.set(T.CFG.SESION, S.ses, recordar);
-    T.ls.set(T.CFG.PERMISOS, { persona: persona.nombre, apps: persona.apps || {}, admin: !!persona.admin, editaTodo: !!persona.editaTodo }, recordar);
+    T.ls.set(T.CFG.PERMISOS, { persona: persona.nombre, apps: persona.apps || {}, admin: !!persona.admin, editaTodo: !!persona.editaTodo, verTodo: !!persona.verTodo, pipeSolo: persona.pipeSolo || null }, recordar);
     T.ls.set('tableros_cyc_nombres', (dir.personas || []).map(p => p.nombre));
     T.sesionesApps(persona, token);
     $('#acceso').hidden = true; $('#app').hidden = false;
@@ -374,7 +380,7 @@ function ruta() {
   const h = (location.hash || '#inicio').slice(1);
   const [v, id] = h.split('/');
   aplicaMenu();
-  if (v === 'app' && (rol(id) || ((T.APPS.find(a => a.id === id) || {}).negocio && rol('pipeline')))) { marcaNav('app/' + id); return vistaApp(id); }
+  if (v === 'app' && (rol(id) || ((T.APPS.find(a => a.id === id) || {}).negocio && pipeDe(id)))) { marcaNav('app/' + id); return vistaApp(id); }
   if (v === 'archivos' && rol('reporte') === 'editar') { marcaNav('archivos'); return vistaArchivos(); }
   if (v === 'actividad') { marcaNav('actividad'); return vistaActividad(); }
   if (v === 'ligas' && S.persona.admin) { marcaNav('ligas'); return vistaLigas(); }
@@ -434,7 +440,10 @@ function vistaInicio() {
 async function datosPipeline() {
   if (S.pipe) return S.pipe;
   if (!rol('pipeline')) return null;
-  try { S.pipe = await S.G.json('pipeline-datos', 'data.json'); S.obras = (S.pipe && S.pipe.projects) || []; } catch (e) { S.pipe = null; }
+  try { S.pipe = await S.G.json('pipeline-datos', 'data.json'); S.obras = (S.pipe && S.pipe.projects) || [];
+    if (solo()) { const dir = T.DIR_NEGOCIO[solo()]; const deDir = o => (o.direccion === 'Construcción' ? 'Infraestructura Pesada' : (o.direccion || 'Infraestructura Pesada')) === dir;
+      S.obras = S.obras.filter(deDir); S.pipe = Object.assign({}, S.pipe, { projects: S.obras }); }
+  } catch (e) { S.pipe = null; }
   return S.pipe;
 }
 async function paraTi() {
@@ -768,24 +777,32 @@ async function respaldoCompleto() {
 let accFiltro = '';
 function vistaAccesos() {
   const gente = (S.dir.personas || []).slice().sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
-  const sel = (p, app) => { const v = (p.apps || {})[app] || ''; return `<select data-p="${esc(p.nombre)}" data-app="${app}" class="${v === 'editar' ? 'edita' : v === 'ver' ? 'consulta' : ''}"><option value="">—</option><option value="ver" ${v === 'ver' ? 'selected' : ''}>Consulta</option><option value="editar" ${v === 'editar' ? 'selected' : ''}>Edita</option></select>`; };
+  const selPipe = p => { const v = (p.apps || {}).pipeline || '', s = v && p.pipeSolo ? 'solo-' + p.pipeSolo : v;
+    return `<select data-p="${esc(p.nombre)}" data-app="pipeline" class="${s ? (s === 'ver' ? 'consulta' : 'edita') : ''}"><option value="">—</option><option value="ver" ${s === 'ver' ? 'selected' : ''}>Consulta</option><option value="editar" ${s === 'editar' ? 'selected' : ''}>Edita</option><option value="solo-reporte" ${s === 'solo-reporte' ? 'selected' : ''}>Solo C. General</option><option value="solo-cn" ${s === 'solo-cn' ? 'selected' : ''}>Solo C. Nacionales</option></select>`; };
+  const sel = (p, app) => { if (app === 'pipeline') return selPipe(p); const v = (p.apps || {})[app] || ''; return `<select data-p="${esc(p.nombre)}" data-app="${app}" class="${v === 'editar' ? 'edita' : v === 'ver' ? 'consulta' : ''}"><option value="">—</option><option value="ver" ${v === 'ver' ? 'selected' : ''}>Consulta</option><option value="editar" ${v === 'editar' ? 'selected' : ''}>Edita</option></select>`; };
   $('#principal').innerHTML = `<div class="vista"><h2 class="saludo" style="font-size:24px">Accesos</h2>
     <p class="sub">Quién ve cada tablero. Quien no tiene acceso a un tablero no lo ve en su menú ni puede abrirlo desde aquí.</p>
     <div class="acc-eq"><b>Actualizan NUBE</b><span>${gente.filter(p => p.editaTodo).map(p => esc(p.nombre.split(' ').slice(0, 2).join(' '))).join(' · ') || 'Nadie todavía: marca "Actualiza NUBE" para que alguien suba versiones en todos los apartados'}</span></div>
+    <div class="acc-eq"><b>Consultan todo</b><span>${gente.filter(p => p.verTodo && !p.editaTodo).map(p => esc(p.nombre.split(' ').slice(0, 2).join(' '))).join(' · ') || 'Nadie todavía: marca "Consulta todo" para VP, directores y gerentes'}</span></div>
+    <p class="sub" style="margin-top:-4px">Actualiza NUBE: ve todo y sube versiones. Consulta todo: ve todos los apartados, también los que se agreguen después, sin subir versiones. Sin ninguna de las dos, la persona solo ve los apartados que le marques.</p>
     <div class="herr"><input type="search" id="accQ" placeholder="Buscar persona…" value="${esc(accFiltro)}"><span class="esp"></span><button class="btn" id="accNueva">+ Agregar persona</button><button class="btn pri" id="accGuardar">Guardar cambios</button></div>
-    <div class="tabla-wrap"><table class="t"><thead><tr><th>Persona</th>${T.APPS.filter(a => !a.permisoDe).map(a => `<th>${esc(a.nombre)}</th>`).join('')}<th title="Sube nuevas versiones y edita en todos los apartados">Actualiza NUBE</th><th>Administra</th><th>Iniciales en el pipeline</th></tr></thead><tbody>
-    ${gente.filter(p => !accFiltro || norm(p.nombre).includes(norm(accFiltro))).map(p => `<tr><td><b>${esc(p.nombre)}</b></td>${T.APPS.filter(a => !a.permisoDe).map(a => `<td>${sel(p, a.id)}</td>`).join('')}
-      <td><input type="checkbox" data-edita="${esc(p.nombre)}" ${p.editaTodo ? 'checked' : ''}></td><td><input type="checkbox" data-admin="${esc(p.nombre)}" ${p.admin ? 'checked' : ''}></td><td><input type="text" data-ini="${esc(p.nombre)}" value="${esc(p.ini || '')}" size="6"></td></tr>`).join('')}
+    <div class="tabla-wrap"><table class="t"><thead><tr><th>Persona</th><th title="Sube nuevas versiones y edita en todos los apartados">Actualiza NUBE</th><th title="Ve todos los apartados, también los nuevos, sin subir versiones">Consulta todo</th>${T.APPS.filter(a => !a.permisoDe).map(a => `<th>${esc(a.nombre)}</th>`).join('')}<th>Administra</th><th>Iniciales en el pipeline</th></tr></thead><tbody>
+    ${gente.filter(p => !accFiltro || norm(p.nombre).includes(norm(accFiltro))).map(p => `<tr><td><b>${esc(p.nombre)}</b></td><td><input type="checkbox" data-edita="${esc(p.nombre)}" ${p.editaTodo ? 'checked' : ''}></td><td><input type="checkbox" data-vertodo="${esc(p.nombre)}" ${p.verTodo || p.editaTodo ? 'checked' : ''} ${p.editaTodo ? 'disabled title="Ya ve todo porque actualiza NUBE"' : ''}></td>${T.APPS.filter(a => !a.permisoDe).map(a => `<td>${sel(p, a.id)}</td>`).join('')}
+      <td><input type="checkbox" data-admin="${esc(p.nombre)}" ${p.admin ? 'checked' : ''}></td><td><input type="text" data-ini="${esc(p.nombre)}" value="${esc(p.ini || '')}" size="6"></td></tr>`).join('')}
     </tbody></table></div>
     <p class="nota">El Pipeline y el Presupuesto también tienen su propia lista de acceso. Si agregas a alguien nuevo a esos dos, avísame para sumarlo también ahí; el Reporte y la Evaluación solo dependen de esta lista.</p></div>`;
   $('#accQ').oninput = e => { accFiltro = e.target.value; vistaAccesos(); $('#accQ').focus(); $('#accQ').setSelectionRange(accFiltro.length, accFiltro.length); };
   document.querySelectorAll('select[data-app]').forEach(s => s.onchange = () => {
     const p = S.dir.personas.find(x => x.nombre === s.dataset.p); p.apps = p.apps || {};
+    if (s.dataset.app === 'pipeline') { const so = /^solo-/.test(s.value) ? s.value.slice(5) : null; if (so) p.pipeSolo = so; else delete p.pipeSolo;
+      if (s.value) p.apps.pipeline = so ? 'editar' : s.value; else delete p.apps.pipeline;
+      s.className = !s.value ? '' : s.value === 'ver' ? 'consulta' : 'edita'; return; }
     if (s.value) p.apps[s.dataset.app] = s.value; else delete p.apps[s.dataset.app];
     s.className = s.value === 'editar' ? 'edita' : s.value === 'ver' ? 'consulta' : '';
   });
   document.querySelectorAll('[data-admin]').forEach(c => c.onchange = () => { S.dir.personas.find(x => x.nombre === c.dataset.admin).admin = c.checked; });
   document.querySelectorAll('[data-edita]').forEach(c => c.onchange = () => { const p = S.dir.personas.find(x => x.nombre === c.dataset.edita); if (c.checked) p.editaTodo = true; else delete p.editaTodo; });
+  document.querySelectorAll('[data-vertodo]').forEach(c => c.onchange = () => { const p = S.dir.personas.find(x => x.nombre === c.dataset.vertodo); if (c.checked) p.verTodo = true; else delete p.verTodo; });
   document.querySelectorAll('[data-ini]').forEach(c => c.onchange = () => { S.dir.personas.find(x => x.nombre === c.dataset.ini).ini = c.value.trim().toUpperCase() || undefined; });
   $('#accNueva').onclick = () => {
     const n = prompt('Nombre completo de la persona');

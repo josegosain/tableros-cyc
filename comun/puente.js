@@ -17,7 +17,7 @@
   // Negocios: la primera pestaña es su Pipeline; con solo el permiso del pipeline se entra a esa pestaña
   // Por ahora solo Infraestructura y Cuentas Nacionales llevan su Pipeline (Soluciones todavía no)
   const NEGOCIO = { reporte: 'Infraestructura Pesada', cn: 'Cuentas Nacionales' };
-  const rolPipe = T.rolEn('pipeline');
+  const rolPipe = T.pipeEn ? T.pipeEn(APP) : T.rolEn('pipeline');
   const soloPipe = !!(NEGOCIO[APP] && !rol && rolPipe);
   const casa = '../?app=' + encodeURIComponent(APP || '');
   // Raíz del sitio: en GitHub Pages es el dominio; en la versión de trabajo (artefacto) la da el modo prueba
