@@ -289,7 +289,7 @@ const ligas = () => (S.dir && Array.isArray(S.dir.ligas)) ? S.dir.ligas : LIGAS_
 // Ligas que siempre están (además de las de "Administrar ligas"). sec = sección del índice donde aparecen:
 // agenda, desarrollo, un pilar del marco (seg, venta, ejec, prov, act, des) o general
 const DATALINK = 'https://app.powerbi.com/groups/me/reports/b4b60647-934e-43cf-999a-db0e83f61c2f/ReportSection8fc19d28d497c723b510?experience=power-bi';
-// Reportes del Datalink (VP Constructores & Construcción), acomodados por pilar. Hasta tener la liga de cada uno, abren el Datalink
+// Reportes del Datalink (VP Constructores & Construcción), organizados por pilar. Hasta tener la liga de cada uno, abren el Datalink
 const DL = (sec, g, nombres) => nombres.map(t => ({ sec, t, g: 'Datalink · ' + g, url: DATALINK, dl: true }));
 const LINKS_BASE = [
   { sec: 'general', t: 'Datalink · VP Constructores & Construcción', d: 'Espacio de reportes en Power BI de la VP', url: DATALINK },
@@ -481,7 +481,6 @@ function pintaLado() {
   let h = `<div class="marca"><div class="logo"><i></i><i></i><i></i></div><div><h1>NUBE</h1><p>Construcción</p></div><button class="pin" data-plegar></button></div>
     <div class="buscar-lado" data-buscar>${ICON.buscar}<span>Buscar</span><kbd>Ctrl K</kbd></div>
     ${n('inicio', 'inicio', ICON.inicio, 'Inicio')}
-    ${filtroNeg('lado-f')}
     ${MG.FUERA.map(f => seccionLado(f.k, f.t, '#8a8fb0', entradasFuera(f).map(e => ({ t: nombreApp(e.app), es: [e], sola: true })), entradasFuera(f).length ? ligasSec(f.k) : [])).join('')}
     ${MG.PILARES.some(pl => entradasDe(pl.k).length) ? `<div class="sep-marco"><img src="comun/marco-gestion.webp" alt=""><span>Marco de gestión</span></div>` : ''}
     ${MG.PILARES.map(pl => seccionLado(pl.k, pl.t, pl.c, filasDe(pl.k), entradasDe(pl.k).length ? ligasSec(pl.k) : [])).join('')}
@@ -569,7 +568,7 @@ function vistaInicio() {
       ${MG.PILARES.map(pl => tarjeta(pl.k, pl.t, pl.c, filasDe(pl.k), ligasSec(pl.k), false, pl.ang)).join('')}
       ${MG.FUERA.map(f => tarjeta(f.k, f.t, '#8a8fb0', entradasFuera(f).map(e => ({ t: nombreApp(e.app), es: [e], sola: true })), ligasSec(f.k), true)).join('')}
     </div>
-    <a class="mp-dl" href="${esc(DATALINK)}" target="_blank" rel="noopener"><b>Datalink · VP Constructores & Construcción</b><span>Todos los reportes de Power BI de la VP. En NUBE están acomodados por pilar en Ligas y reportes.</span><i>↗</i></a>
+    <a class="mp-dl" href="${esc(DATALINK)}" target="_blank" rel="noopener"><b>Datalink · VP Constructores & Construcción</b><span>Todos los reportes de Power BI de la VP. En NUBE están organizados por pilar en Ligas y reportes.</span><i>↗</i></a>
     <div class="dos">
       <div><h3 class="tit">Para ti</h3><div class="panel act" id="paraTi"><div class="vacio">Revisando tus pendientes…</div></div></div>
       <div><h3 class="tit" style="display:flex;align-items:center;gap:8px">Actividad en tus tableros <span style="flex:1"></span>
@@ -887,7 +886,7 @@ function vistaLinks(ir) {
     $('#lkCuerpo').innerHTML = secs.map(blq).join('') || '<p class="nota">Sin resultados.</p>';
   };
   $('#principal').innerHTML = `<div class="vista"><h2 class="saludo" style="font-size:24px">Ligas y reportes</h2>
-    <p class="sub">Todo lo que se consulta fuera de NUBE, acomodado igual que el índice. Los reportes del Datalink abren el Datalink; ahí entras al reporte desde su ícono.${S.persona.admin ? ' Para agregar o cambiar una liga, ve a <a href="#ligas">Administrar ligas</a>.' : ''}</p>
+    <p class="sub">Todo lo que se consulta fuera de NUBE, organizado igual que el índice. Los reportes del Datalink abren el Datalink; ahí entras al reporte desde su ícono.${S.persona.admin ? ' Para agregar o cambiar una liga, ve a <a href="#ligas">Administrar ligas</a>.' : ''}</p>
     <div class="herr"><input type="search" id="lkQ" placeholder="Buscar: Intelex, Headcount, Toma 5…"><span class="esp"></span>${secs.map(sc => ligasSec(sc.k).length ? `<a class="lk-salto" href="#links/${sc.k}" style="--c:${sc.c}">${esc(sc.t)}</a>` : '').join('')}</div>
     <div id="lkCuerpo"></div></div>`;
   $('#lkQ').oninput = e => { q = norm(e.target.value); pinta(); };
