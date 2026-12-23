@@ -49,6 +49,10 @@
     { id: 'presupuesto', oculto: true, nombre: 'Ppto. 2027 · Soluciones', area: 'Soluciones Integrales', icono: 'presupuesto',
       desc: 'Ppto 2027 por región, proyectos ancla y objetivos por plaza', url: '/presupuesto-2027/', repo: 'presupuesto-2027-datos', ruta: 'presupuesto.json',
       estado: 'En uso', datacreto: 'Por enviar' },
+    // NODO (Soluciones Constructivas): visibilidad de cada obra en el flujo de NODO, de la propuesta al cierre administrativo
+    { id: 'nodo', grupo: 'Negocios', nombre: 'NODO · Visibilidad de obras', area: 'Constructor Especializado', icono: 'nodo',
+      desc: 'Dónde está cada obra en el flujo de NODO: etapa, actividad, responsable y SLA, por región y plaza', url: 'nodo/', repo: CFG.REPO_DATOS, ruta: 'nodo', privado: 'nodo/nodo.html',
+      estado: 'En uso', datacreto: 'Por enviar' },
     { id: 'pep', grupo: 'Desarrollo de segmento', nombre: 'PEP/PEC', area: 'Desarrollo de segmento', icono: 'pep',
       desc: 'Plan Estratégico de Plaza 2027 · resultados del ejercicio nacional', url: 'pep/', repo: CFG.REPO_DATOS, ruta: 'pep', privado: 'pep/reporte.html',
       estado: 'En uso', datacreto: 'Por enviar' },
@@ -72,6 +76,45 @@
       desc: 'Presentación ejecutiva del mapeo de flota, a pantalla completa', url: 'presentacion-flota/', repo: CFG.REPO_DATOS, ruta: 'mapeo-flota', privado: 'mapeo-flota/presentacion.pdf', acepta: '.pdf',
       estado: 'En uso', datacreto: 'Por enviar' }
   ];
+  // ---------- Índice de NUBE: Marco de gestión de Construcción, abierto por negocio ----------
+  // Dos secciones fuera del marco (Agenda y Desarrollo de Segmento) y, dentro, los pilares del marco.
+  // Cada entrada es un apartado o una pestaña de un negocio (se abre directo en esa pestaña).
+  const NEGOCIOS = [
+    { k: 'dir', t: 'Dirección', c: '#5b5f97', ab: 'D' },
+    { k: 'cg', t: 'Constructor General', c: '#e2001a', ab: 'CG', app: 'reporte' },
+    { k: 'ce', t: 'Constructor Especializado', c: '#e8701a', ab: 'CE', app: 'soluciones' },
+    { k: 'cn', t: 'Cuentas Nacionales', c: '#1a9e9a', ab: 'CN', app: 'cn' }
+  ];
+  const FUERA = [
+    { k: 'agenda', t: 'Agenda', apps: ['agenda-dir'] },
+    { k: 'desarrollo', t: 'Desarrollo de Segmento', apps: ['rae27', 'rac27', 'pep'] }
+  ];
+  const PILARES = [
+    { k: 'seg', t: 'Salud y Seguridad', c: '#3a8ef5', ang: -90 },
+    { k: 'venta', t: 'Estrategia de venta', c: '#00205b', ang: -126 },
+    { k: 'ejec', t: 'Ejecución de obra', c: '#0e3878', ang: -54 },
+    { k: 'prov', t: 'Gestión de proveedores', c: '#174b8f', ang: 18 },
+    { k: 'act', t: 'Manejo de activos', c: '#20599e', ang: 90 },
+    { k: 'des', t: 'Desempeño del negocio', c: '#5f91c6', ang: 162 }
+  ];
+  // et = nombre común para juntar la misma pestaña de varios negocios en una fila (vista "Todos")
+  const E_ = (pil, neg, app, pest, et) => ({ pil, neg, app, pest: pest || null, et: et || pest || null });
+  const ENTRADAS = [
+    E_('seg', 'dir', 'seg-congruencia'), E_('seg', 'dir', 'seg-agenda'),
+    E_('venta', 'cg', 'reporte', 'Pipeline'), E_('venta', 'cn', 'cn', 'Pipeline'), E_('venta', 'ce', 'soluciones', 'Venta'),
+    E_('venta', 'cn', 'cn', 'Holdings'), E_('venta', 'cn', 'cn', 'Colocación'), E_('venta', 'cn', 'cn', 'Precios y margen'),
+    E_('ejec', 'cg', 'reporte', 'Chequeo semanal'), E_('ejec', 'ce', 'nodo'),
+    E_('act', 'dir', 'flota'), E_('act', 'dir', 'flota-pres'),
+    E_('des', 'cg', 'reporte', 'Históricos'), E_('des', 'ce', 'soluciones', 'Históricos'), E_('des', 'cn', 'cn', 'Resumen'),
+    E_('des', 'ce', 'soluciones', 'Resultados Mes'),
+    E_('des', 'cg', 'reporte', 'Best Estimate'), E_('des', 'ce', 'soluciones', 'Best Estimate'), E_('des', 'cn', 'cn', 'Best Estimate'),
+    E_('des', 'ce', 'soluciones', 'Integral Concreto + Soluciones'),
+    E_('des', 'cg', 'reporte', 'Gastos centrales'), E_('des', 'ce', 'soluciones', 'OPEX'),
+    E_('des', 'cg', 'reporte', 'Capital de trabajo'), E_('des', 'ce', 'soluciones', 'Capital del trabajo', 'Capital de trabajo'), E_('des', 'cn', 'cn', 'Cartera y capital de trabajo', 'Capital de trabajo'),
+    E_('des', 'cg', 'reporte', 'Ppto. 2027'), E_('des', 'ce', 'soluciones', 'Ppto. 2027'), E_('des', 'cn', 'cn', 'Ppto. 2027')
+  ];
+  const MARCO = { NEGOCIOS, FUERA, PILARES, ENTRADAS };
+
   const PROXIMAS = [
     { id: 'pec', nombre: 'PEC 2027', area: 'Construcción', desc: 'Plan de Estrategia de Construcción', estado: 'En construcción', datacreto: 'Con Alan' },
     { id: 'bitacora', nombre: 'Bitácora de obra', area: 'Construcción', desc: 'Control de proyecto y avances por obra', estado: 'En construcción', datacreto: '' },
@@ -230,5 +273,5 @@
     else ls.del(CFG.SESION_PRESUPUESTO);
   }
 
-  window.TABLEROS = { CFG, APPS, PROXIMAS, ls, gh, sesion, permisos, rolEn, pipeEn, DIR_NEGOCIO, cerrarSesion, sesionesApps, b64encodeBytes, b64decodeBytes, realFetch };
+  window.TABLEROS = { CFG, APPS, PROXIMAS, MARCO, ls, gh, sesion, permisos, rolEn, pipeEn, DIR_NEGOCIO, cerrarSesion, sesionesApps, b64encodeBytes, b64decodeBytes, realFetch };
 })();

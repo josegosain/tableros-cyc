@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NODO · Visibilidad de obras · NUBE</title>
+<script src="../comun/tableros.js"></script>
+<script src="../comun/puente.js" data-app="nodo"></script>
+</head>
+<body style="font-family:Outfit,'Segoe UI',sans-serif;color:#565b85;padding:48px;text-align:center;background:#f6f7fb">
+<p id="msg" style="color:#565b85">Cargando NODO · Visibilidad de obras…</p>
+<script>
+/* El tablero de NODO vive en el repositorio privado: nodo/nodo.html.
+   Esta página solo la trae con la sesión de NUBE y la muestra. */
+(async function () {
+  try {
+    const html = await PUENTE.G.texto(TABLEROS.CFG.REPO_DATOS, 'nodo/nodo.html');
+    if (!html) { document.body.innerHTML = '<h2 style="color:#0003aa">Todavía no se sube NODO</h2><p style="color:#565b85">Súbelo desde NUBE con ⇪ Nueva versión en el menú.</p>'; return; }
+    document.open(); document.write(html); document.close();
+    PUENTE.despues();
+  } catch (e) { document.body.innerHTML = '<h2 style="color:#0003aa">No se pudo cargar NODO</h2><p style="color:#565b85">' + String(e.message).replace(/</g, '&lt;') + '</p>'; }
+})();
+</script>
+</body>
+</html>

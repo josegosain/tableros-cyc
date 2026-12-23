@@ -169,6 +169,78 @@ a.act-item.para:hover{background:var(--fondo)}
 #aviso{position:fixed;right:18px;bottom:18px;background:var(--tinta);color:#fff;border-radius:10px;padding:11px 15px;font-size:13px;box-shadow:0 10px 30px rgba(0,0,0,.25);opacity:0;transform:translateY(8px);transition:.2s;pointer-events:none;z-index:60;max-width:420px}
 #aviso.ver{opacity:1;transform:none}
 #aviso.mal{background:#c0121d}
+/* ---------- índice por pilar ---------- */
+.filtro-neg{display:flex;flex-wrap:wrap;gap:4px;padding:2px 4px 6px}
+.filtro-neg button{border:1px solid var(--linea);background:#fff;border-radius:999px;padding:3px 9px;font-size:11.5px;cursor:pointer;display:inline-flex;gap:5px;align-items:center;color:var(--t2);font-family:inherit}
+.filtro-neg button i{width:7px;height:7px;border-radius:50%}
+.filtro-neg button:hover{border-color:var(--azul);color:var(--azul)}
+.filtro-neg button.on{background:var(--azul);border-color:var(--azul);color:#fff;font-weight:600}
+.filtro-neg button.on i{box-shadow:0 0 0 1.5px #fff}
+.sep-marco{display:flex;align-items:center;gap:8px;font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--t3);font-weight:700;padding:12px 10px 0;border-top:1px solid var(--linea);margin-top:6px}
+.sep-marco img{width:18px;height:18px;border-radius:50%}
+.pil{display:flex;align-items:center;gap:8px;font-size:11.5px;font-weight:700;color:var(--tinta);padding:9px 10px 3px}
+.pil i{width:9px;height:9px;border-radius:3px;background:var(--c);flex:none}
+.fila{display:flex;align-items:center;gap:6px;padding:5px 8px 5px 18px;font-size:13px;border-radius:9px;color:var(--tinta)}
+.fila:hover{background:var(--fondo)}.fila.on{background:var(--suave)}
+.fila>span:first-child{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nps{display:inline-flex;gap:3px;flex:none}
+.np{font-size:9.5px;font-weight:700;border-radius:5px;padding:2px 5px;color:#fff;background:var(--c);text-decoration:none;line-height:1.2;min-width:20px;text-align:center}
+.np:hover{filter:brightness(1.12)}.np.on{box-shadow:0 0 0 2px #fff,0 0 0 3.5px var(--azul)}
+.lig-tog{font-size:11.5px;color:var(--t3);padding:2px 10px 2px 18px;cursor:pointer;border:0;background:none;text-align:left;font-family:inherit}
+.lig-tog:hover,.lig-tog.on{color:var(--azul)}
+.lig-lista{display:none;flex-direction:column;margin:0 0 4px 12px}.lig-lista.on{display:flex}
+.liga.dl{color:var(--t3)}
+.app.compacta .filtro-neg,.app.compacta .pil span,.app.compacta .sep-marco span,.app.compacta .fila>span:first-child,.app.compacta .lig-tog,.app.compacta .lig-lista{display:none}
+.app.compacta .fila{padding:4px 0;justify-content:center}.app.compacta .nps{flex-wrap:wrap;justify-content:center}.app.compacta .pil{justify-content:center;padding:6px 0 2px}
+/* ---------- inicio: mapa de NUBE ---------- */
+.vista.mapa-v{max-width:1320px}
+.mp-top{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,420px);gap:20px;align-items:end}
+.mp-top .sub{margin-bottom:14px}.mp-top .buscador{margin-bottom:14px}.mp-top .buscador span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.mp-top .buscador kbd{white-space:nowrap}
+.pil~.nav.en-grupo,.lado .nav.en-grupo{padding-top:6px;padding-bottom:6px}
+.mp-barra{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:0 0 18px}
+.mp-barra .filtro-neg{padding:0}.mp-barra .filtro-neg button{font-size:12.5px;padding:5px 12px}
+.mp-cifras{margin-left:auto;font-size:12.5px;color:var(--t2)}.mp-cifras b{color:var(--azul);font-weight:700}
+.mapa{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,380px) minmax(0,1fr);grid-template-areas:"venta seg ejec" "des rueda prov" "agenda act desarrollo";gap:22px 40px;align-items:start;padding:8px 0 10px}
+.mp-lineas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;overflow:visible}
+.mp-rueda{align-self:center;z-index:1}
+.rueda-img{position:relative;width:100%;aspect-ratio:1;cursor:pointer;filter:drop-shadow(0 18px 34px rgba(0,3,170,.18))}
+.rueda-img img{width:100%;height:100%;display:block;-webkit-user-drag:none;user-select:none}
+.rueda-img .hl{position:absolute;inset:0;border-radius:50%;pointer-events:none;opacity:0;transition:opacity .15s}.rueda-img .hl.on{opacity:1}
+.mp-card{position:relative;z-index:1;background:#fff;border:1px solid var(--linea);border-radius:16px;padding:12px 14px 12px;box-shadow:0 1px 2px rgba(20,23,61,.04);transition:box-shadow .2s,transform .2s,border-color .2s}
+.mp-card.lit,.mp-card:hover{border-color:color-mix(in srgb,var(--c) 45%,#fff);box-shadow:0 14px 34px rgba(0,3,170,.12)}
+.mp-card.fuera{border-style:dashed;background:#fbfbfe}
+.mp-card header small{display:block;font-size:9.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--t3);font-weight:700;margin-bottom:2px}
+.mp-h{display:flex;align-items:center;gap:9px;margin-bottom:8px}
+.mp-h .ic{width:12px;height:12px;border-radius:4px;background:var(--c);flex:none}
+.mp-h h3{margin:0;font-size:15px;font-weight:600;flex:1;line-height:1.2}
+.mp-h b{font-size:12px;color:var(--c);background:color-mix(in srgb,var(--c) 12%,#fff);border-radius:999px;padding:1px 9px;font-weight:700}
+.mp-rows{display:grid;gap:2px}
+.mp-r{display:flex;align-items:center;gap:8px;padding:5px 8px;border-radius:8px;font-size:13px;color:var(--tinta);text-decoration:none;min-height:30px}
+a.mp-r:hover,.mp-r.gr:hover{background:var(--fondo)}
+.mp-r>i{width:7px;height:7px;border-radius:50%;flex:none}
+.mp-r>span:first-of-type{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mp-r em{font-style:normal;font-size:10px;font-weight:700;color:var(--t3)}
+.mp-r b{color:var(--t3);font-weight:400}a.mp-r:hover b{color:var(--azul)}
+.mp-r.gr .np{font-size:10px;padding:2px 6px}
+.mp-vacio{margin:2px 0;font-size:12.5px;color:var(--t3);font-style:italic}
+.mp-lig{display:inline-block;margin-top:8px;font-size:12px;color:var(--t2);text-decoration:none;border-top:1px solid var(--linea);padding-top:8px;width:100%}
+.mp-lig:hover{color:var(--azul)}
+.mp-dl{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center;background:linear-gradient(100deg,#1414B8,#0003aa);color:#fff;border-radius:14px;padding:14px 18px;text-decoration:none;margin:10px 0 26px}
+.mp-dl b{font-size:15px}.mp-dl span{grid-column:1;font-size:12.5px;color:#c9ccff}.mp-dl i{grid-row:1/3;grid-column:2;font-style:normal;font-size:20px}
+.mp-dl:hover{box-shadow:0 12px 30px rgba(0,3,170,.25)}
+@media (max-width:1180px){.mapa{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"rueda rueda" "seg seg" "venta ejec" "des prov" "act act" "agenda desarrollo";gap:16px}.mp-rueda{max-width:340px;margin:0 auto;width:100%}.mp-lineas{display:none}.mp-top{grid-template-columns:1fr}}
+@media (max-width:700px){.mapa{grid-template-columns:1fr;grid-template-areas:"rueda" "seg" "venta" "ejec" "prov" "act" "des" "agenda" "desarrollo"}}
+/* ---------- ligas y reportes ---------- */
+.lk-sec{margin-bottom:8px;scroll-margin-top:16px}
+.lk-sec .tit{display:flex;align-items:center;gap:8px}.lk-c{width:11px;height:11px;border-radius:3px;background:var(--c)}
+.dl-g{display:grid;grid-template-columns:200px minmax(0,1fr);gap:10px;align-items:start;background:#fff;border:1px solid var(--linea);border-radius:12px;padding:10px 14px;margin:0 0 10px}
+.dl-g>span{font-size:12px;font-weight:600;color:var(--t2);padding-top:4px}
+.dl-g>div{display:flex;flex-wrap:wrap;gap:6px}
+.dl-g a{font-size:12.5px;text-decoration:none;color:var(--tinta);background:var(--fondo);border-radius:999px;padding:4px 11px}
+.dl-g a:hover{background:var(--suave);color:var(--azul)}
+.lk-salto{font-size:12px;text-decoration:none;color:var(--t2);border:1px solid var(--linea);border-radius:999px;padding:4px 10px;background:#fff}
+.lk-salto:hover{border-color:var(--c);color:var(--azul)}
+@media (max-width:700px){.dl-g{grid-template-columns:1fr}}
 @media (max-width:900px){.app{grid-template-columns:64px minmax(0,1fr)}.dos{grid-template-columns:1fr}.vista{padding:20px}}
 </style>
 </head>
@@ -214,10 +286,27 @@ const LIGAS_BASE = [
   { app: 'seg-agenda', t: 'Presentación semanal', url: 'https://cemex-my.sharepoint.com/:p:/r/personal/josemiguel_lopezg_cemex_com/Documents/Cemex/16.%20Seguridad/Semanal%20Seguridad%20Construcci%C3%B3n.pptx?d=wc80616b328ad4fec9c4dd840aea0fb9f&csf=1&web=1&e=Ohsule' }
 ];
 const ligas = () => (S.dir && Array.isArray(S.dir.ligas)) ? S.dir.ligas : LIGAS_BASE;
-// Links generales (sección Links): siempre están; los que se agregan en "Administrar ligas" con el apartado "Sección Links" se suman
+// Ligas que siempre están (además de las de "Administrar ligas"). sec = sección del índice donde aparecen:
+// agenda, desarrollo, un pilar del marco (seg, venta, ejec, prov, act, des) o general
+const DATALINK = 'https://app.powerbi.com/groups/me/reports/b4b60647-934e-43cf-999a-db0e83f61c2f/ReportSection8fc19d28d497c723b510?experience=power-bi';
+// Reportes del Datalink (VP Constructores & Construcción), acomodados por pilar. Hasta tener la liga de cada uno, abren el Datalink
+const DL = (sec, g, nombres) => nombres.map(t => ({ sec, t, g: 'Datalink · ' + g, url: DATALINK, dl: true }));
 const LINKS_BASE = [
-  { app: 'pep', t: 'Seguimiento del PEC 2027 · Construcción', d: 'Plan Estratégico de Construcción en Datacreto: avance por plaza y gerencia', url: 'https://datacrete.cemex.com/reportes-web/seguimiento-pep' },
-  { app: 'rae27', t: "RAC 2027 · Reunión Anual de Construcción", d: 'Sitio de trabajo de la RAC 2027 en Claude (se edita en equipo)', url: 'https://claude.ai/artifact/GdcpWgwdhZzdQaH7u1LtE4' }
+  { sec: 'general', t: 'Datalink · VP Constructores & Construcción', d: 'Espacio de reportes en Power BI de la VP', url: DATALINK },
+  { sec: 'desarrollo', app: 'pep', t: 'Seguimiento del PEC 2027 · Construcción', d: 'Plan Estratégico de Construcción en Datacreto: avance por plaza y gerencia', url: 'https://datacrete.cemex.com/reportes-web/seguimiento-pep' },
+  { sec: 'desarrollo', app: 'rac27', t: 'RAC 2027 · sitio de trabajo', d: 'Sitio de trabajo de la RAC 2027 en Claude (se edita en equipo)', url: 'https://claude.ai/artifact/GdcpWgwdhZzdQaH7u1LtE4' },
+  { sec: 'seg', t: 'Toma 5 · Seguridad', d: 'Captura en Power Apps', url: 'https://apps.powerapps.com/play/e/default-6ee19001-d0c4-45f8-af8b-ff00f16d07e1/a/0d91c787-0494-4a81-b92e-776cbd210c15?tenantId=6ee19001-d0c4-45f8-af8b-ff00f16d07e1&hint=99de3ad4-3ba9-41da-9b6a-8886067091f2&sourcetime=1698949824016&source=portal' },
+  { sec: 'seg', t: 'Intelex', d: 'Gestión de seguridad e incidentes · entra con tu cuenta CEMEX', url: 'https://global.intelex.com/login3/saml2/cemex' },
+  { sec: 'ejec', app: 'nodo', t: 'NODO · sistema', d: 'Sistema en vivo (nodo.cemex.com)', url: 'https://nodo.cemex.com/#/home' },
+  ...DL('seg', 'Seguridad, Salud y Capacitación', ['CCWorkers · cursos, POS y capacitación operativa', 'SERPRO', 'Reporte de Gestión de Seguridad']),
+  ...DL('venta', 'Comercial', ['Indicadores Comerciales', 'Reporte de Ventas', 'Vista 360° Director', 'Vista 360° Gerente', 'Excelencia en Información', 'Estado de Cuenta Sostenible', 'Reporte de volumen diario + producido']),
+  ...DL('ejec', 'Operaciones', ['Jornadas Laborales', 'Modelos de Supervisión', 'Licencias de Oper. CR', 'Planta Modelo', 'Optimus']),
+  ...DL('ejec', 'CID (calidad)', ['Plan de Control Sostenibilidad', 'Concreto devuelto', 'Aseguramiento de la calidad', 'Validación de básculas', 'Cargas fuera de tolerancia', 'Calculadora Vertua', 'Revisión de módulo revolvedor']),
+  ...DL('ejec', 'DNOM', ['Indicadores de Producción', 'Disponibilidad de bombeo', 'Modelo de Gestión ExOp']),
+  ...DL('act', 'Mantenimiento', ['Costos de Mantenimiento por Equipo', 'Paros de Planta', 'Taller Modelo', 'Plantas Constructores', 'Activos Fijos', 'SIAM', 'Sentinel']),
+  ...DL('act', 'Operaciones', ['Vehículos Utilitarios']),
+  ...DL('des', 'GES', ['Capital de trabajo (materias primas)', 'Costo unitario DNOM', 'FOP incurridos', 'Opex México']),
+  ...DL('des', 'DNOM', ['Headcount', 'Iniciativas Constructores', 'Buenas prácticas Constructores'])
 ];
 // De qué tipo es una liga, por su dirección: así se agrupan solas en Links y en Presentaciones
 function tipoLiga(u) {
@@ -230,9 +319,15 @@ function tipoLiga(u) {
   if (x.includes('sharepoint')) return 'SharePoint';
   return 'Otros';
 }
-const todasLigas = () => { const l = ligas(), u = new Set(l.map(x => x.url)); return LINKS_BASE.filter(x => !u.has(x.url)).concat(l); };
+// Sección de una liga que solo dice su apartado: la del apartado en el índice (los reportes de negocio, en Desempeño)
+const secDeApp = id => { if (!id || id === '_links') return 'general'; const f = T.MARCO.FUERA.find(x => x.apps.includes(id)); if (f) return f.k;
+  if (['reporte', 'soluciones', 'cn'].includes(id)) return 'des'; const e = T.MARCO.ENTRADAS.find(x => x.app === id && !x.pest); return e ? e.pil : 'general'; };
+// Todas las ligas: las fijas y las de "Administrar ligas" (si una se repite por nombre y sección, manda la administrada)
+const todasLigas = () => { const m = new Map(); const k = x => norm(x.t) + '|' + x.sec;
+  LINKS_BASE.concat(ligas()).forEach(x => { const y = { ...x, sec: x.sec || secDeApp(x.app) }; m.set(k(y), Object.assign(m.get(k(y)) || {}, y)); }); return [...m.values()]; };
 const ligasDe = id => todasLigas().filter(x => x.app === id);
-const COLOR = { pipeline: '#0003aa', reporte: '#f22230', presupuesto: '#0f766e', soluciones: '#c2410c', flota: '#15803d', pep: '#7c3aed', cn: '#0e9aa7', seguridad: '#e8a317', 'seg-congruencia': '#e8a317', 'seg-rutinas': '#e8a317', 'seg-agenda': '#e8a317', 'agenda-dir': '#db2777', rae27: '#7c3aed', 'flota-pres': '#15803d' };
+const ligasSec = k => todasLigas().filter(x => x.sec === k);
+const COLOR = { nodo: '#e8701a', pipeline: '#0003aa', reporte: '#f22230', presupuesto: '#0f766e', soluciones: '#c2410c', flota: '#15803d', pep: '#7c3aed', cn: '#0e9aa7', seguridad: '#e8a317', 'seg-congruencia': '#e8a317', 'seg-rutinas': '#e8a317', 'seg-agenda': '#e8a317', 'agenda-dir': '#db2777', rae27: '#7c3aed', 'flota-pres': '#15803d' };
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 let S = { ses: null, per: null, dir: null, G: null, persona: null, commits: {}, obras: null };
 
@@ -336,19 +431,62 @@ const ICON = {
   fijar: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M13 10l3 2-3 2"/></svg>',
   plegar: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg>'
 };
+/* ================= ÍNDICE: MARCO DE GESTIÓN, ABIERTO POR NEGOCIO ================= */
+const MG = T.MARCO;
+const NEGX = Object.fromEntries(MG.NEGOCIOS.map(n => [n.k, n]));
+const NEG_KEY = 'tableros_cyc_negocio';
+const nombreApp = id => (T.APPS.find(a => a.id === id) || {}).nombre || id;
+const navKey = e => 'app/' + e.app + (e.pest ? '/' + encodeURIComponent(e.pest) : '');
+// Puede abrir la entrada: el apartado con su permiso; la pestaña Pipeline de un negocio, con el del Pipeline
+const puedeEntrada = e => e.pest === 'Pipeline' ? !!pipeDe(e.app) : !!rol(e.app);
+const negociosVisibles = () => MG.NEGOCIOS.filter(n => MG.ENTRADAS.some(e => e.neg === n.k && puedeEntrada(e)));
+function negocioActivo() { const ops = negociosVisibles().map(n => n.k); let v = 'todos'; try { v = localStorage.getItem(NEG_KEY) || 'todos'; } catch (e) { /* sin acción */ }
+  return v === 'todos' || ops.includes(v) ? v : 'todos'; }
+// Con un negocio elegido se ve ese negocio y lo de Dirección; con Dirección, solo lo de Dirección
+const pasaFiltro = e => { const f = negocioActivo(); return f === 'todos' || e.neg === f || (e.neg === 'dir' && f !== 'dir'); };
+const entradasDe = pil => MG.ENTRADAS.filter(e => e.pil === pil && puedeEntrada(e) && pasaFiltro(e));
+const entradasFuera = f => f.apps.filter(id => rol(id)).map(id => ({ app: id, neg: 'dir' }));
+// Filas del índice: con "Todos", la misma pestaña de varios negocios va en una fila con un botón por negocio
+function filasDe(pil) {
+  const l = entradasDe(pil);
+  if (negocioActivo() !== 'todos') return l.map(e => ({ t: e.pest || nombreApp(e.app), es: [e], sola: true }));
+  const g = new Map(); l.forEach(e => { const k = e.pest ? 'p:' + e.et : 'a:' + e.app; if (!g.has(k)) g.set(k, { t: e.pest ? e.et : nombreApp(e.app), es: [] }); g.get(k).es.push(e); });
+  return [...g.values()].map(r => ({ ...r, sola: !r.es[0].pest }));
+}
+function filtroNeg(donde) {
+  const ops = negociosVisibles(); if (ops.length < 2) return '';
+  const f = negocioActivo();
+  return `<div class="filtro-neg ${donde || ''}" role="group" aria-label="Negocio">${[{ k: 'todos', t: 'Todos' }, ...ops].map(n => `<button type="button" data-neg="${n.k}" class="${f === n.k ? 'on' : ''}" title="${esc(n.k === 'todos' ? 'Todos los negocios' : n.t)}">${n.c ? `<i style="background:${n.c}"></i>` : ''}${esc(n.k === 'todos' ? 'Todos' : n.k === 'dir' ? 'Dirección' : n.t.replace('Constructor ', 'C. ').replace('Cuentas Nacionales', 'C. Nacionales'))}</button>`).join('')}</div>`;
+}
+const pill = e => { const n = NEGX[e.neg]; return `<a class="np" href="#${navKey(e)}" data-nav="${navKey(e)}" style="--c:${n.c}" title="${esc((e.pest || nombreApp(e.app)) + ' · ' + n.t)}">${n.ab}</a>`; };
+// Una fila del índice (menú lateral y mapa de inicio)
+function filaHtml(r, mapa) {
+  if (r.sola) { const e = r.es[0], n = NEGX[e.neg];
+    return mapa ? `<a class="mp-r" href="#${navKey(e)}"><i style="background:${n.c}"></i><span>${esc(r.t)}</span>${e.pest ? `<em>${esc(n.ab)}</em>` : ''}<b>→</b></a>`
+      : `<a class="nav en-grupo" href="#${navKey(e)}" data-nav="${navKey(e)}" title="${esc(r.t + ' · ' + n.t)}"><i class="pt" style="background:${n.c}"></i><span>${esc(r.t)}</span></a><div class="sub-acc" data-sub="${navKey(e)}"></div>`; }
+  return mapa ? `<div class="mp-r gr"><span>${esc(r.t)}</span><span class="nps">${r.es.map(pill).join('')}</span></div>`
+    : `<div class="fila"><span title="${esc(r.t)}">${esc(r.t)}</span><span class="nps">${r.es.map(pill).join('')}</span></div><div class="sub-acc" data-sub="${r.es.map(navKey).join(' ')}"></div>`;
+}
+const ligaLado = x => `<a class="liga ${x.dl ? 'dl' : ''}" href="${esc(x.url)}" target="_blank" rel="noopener" title="${esc(x.dl ? x.t + ' · se abre en Datalink' : (x.d || x.t))}">↗ ${esc(x.t)}</a>`;
+let LIG_ABIERTAS = new Set();
+function seccionLado(k, t, c, filas, ligs) {
+  if (!filas.length && !ligs.length) return '';
+  const ab = LIG_ABIERTAS.has(k);
+  return `<div class="pil" style="--c:${c}"><i></i><span>${esc(t)}</span></div>${filas.map(r => filaHtml(r)).join('')}`
+    + (ligs.length ? `<button type="button" class="lig-tog ${ab ? 'on' : ''}" data-ligtog="${k}">${ab ? '▾' : '▸'} Ligas y reportes · ${ligs.length}</button><div class="lig-lista ${ab ? 'on' : ''}">${ligs.map(ligaLado).join('')}</div>` : '');
+}
 function pintaLado() {
   const p = S.persona;
   const n = (h, id, ic, txt, extra) => `<a class="nav" href="#${h}" data-nav="${id}" title="${esc(txt)}">${ic}<span>${esc(txt)}</span>${extra || ''}</a>`;
   let h = `<div class="marca"><div class="logo"><i></i><i></i><i></i></div><div><h1>NUBE</h1><p>Construcción</p></div><button class="pin" data-plegar></button></div>
     <div class="buscar-lado" data-buscar>${ICON.buscar}<span>Buscar</span><kbd>Ctrl K</kbd></div>
     ${n('inicio', 'inicio', ICON.inicio, 'Inicio')}
-    ${misApps().map((a, i, l) => (a.grupo && (!l[i - 1] || l[i - 1].grupo !== a.grupo) ? `<div class="sep-grupo">${esc(a.grupo)}</div>` : '')
-      + n('app/' + a.id, 'app/' + a.id, `<i class="pt" style="background:${COLOR[a.id] || COLOR[a.icono] || '#1414B8'}"></i>`, a.nombre).replace('class="nav"', a.grupo ? 'class="nav en-grupo"' : 'class="nav"')
-      + `<div class="sub-acc" data-sub="${a.id}"></div>`
-      // la sección de Presentaciones cierra con la vista que las junta todas (las de NUBE y las de SharePoint)
-      + (a.grupo === 'Presentaciones' && (!l[i + 1] || l[i + 1].grupo !== 'Presentaciones') ? n('presentaciones', 'presentaciones', ICON.present, 'Todas las presentaciones').replace('class="nav"', 'class="nav en-grupo"') : '')).join('')}
+    ${filtroNeg('lado-f')}
+    ${MG.FUERA.map(f => seccionLado(f.k, f.t, '#8a8fb0', entradasFuera(f).map(e => ({ t: nombreApp(e.app), es: [e], sola: true })), entradasFuera(f).length ? ligasSec(f.k) : [])).join('')}
+    ${MG.PILARES.some(pl => entradasDe(pl.k).length) ? `<div class="sep-marco"><img src="comun/marco-gestion.webp" alt=""><span>Marco de gestión</span></div>` : ''}
+    ${MG.PILARES.map(pl => seccionLado(pl.k, pl.t, pl.c, filasDe(pl.k), entradasDe(pl.k).length ? ligasSec(pl.k) : [])).join('')}
     <div class="sep-grupo">Consulta</div>
-    ${n('links', 'links', ICON.links, 'Links').replace('class="nav"', 'class="nav en-grupo"')}
+    ${n('links', 'links', ICON.links, 'Ligas y reportes').replace('class="nav"', 'class="nav en-grupo"')}
     ${p.admin ? `<a class="nav sub-admin" href="#ligas" data-nav="ligas"><span>+ Administrar ligas</span></a>` : ''}
     <div class="sep">Equipo</div>
     ${rol('reporte') === 'editar' ? n('archivos', 'archivos', ICON.archivos, 'Archivos del mes') : ''}
@@ -362,7 +500,11 @@ function pintaLado() {
   $('#lado [data-plegar]').onclick = alternaMenu;
   aplicaMenu();
   $('#lado [data-buscar]').onclick = abreBuscador;
+  document.querySelectorAll('#lado [data-ligtog]').forEach(b => b.onclick = () => { const k = b.dataset.ligtog; LIG_ABIERTAS.has(k) ? LIG_ABIERTAS.delete(k) : LIG_ABIERTAS.add(k); pintaLado(); ruta(true); });
 }
+// Cambiar de negocio redibuja el menú y, si estás en Inicio, el mapa
+document.addEventListener('click', ev => { const b = ev.target.closest('[data-neg]'); if (!b || !S.persona) return;
+  try { localStorage.setItem(NEG_KEY, b.dataset.neg); } catch (e) { /* sin acción */ } pintaLado(); ruta(true); });
 // Menú: fijo (abierto) por defecto; cada quien lo puede minimizar y se recuerda en su equipo
 const MENU_KEY = 'tableros_cyc_menu';
 function menuCompacto() { try { return localStorage.getItem(MENU_KEY) === 'compacto'; } catch (e) { return false; } }
@@ -372,27 +514,29 @@ function aplicaMenu() {
   const b = $('#lado [data-plegar]'); if (b) { b.title = c ? 'Fijar el menú abierto' : 'Minimizar el menú'; b.innerHTML = c ? ICON.fijar : ICON.plegar; }
 }
 function alternaMenu() { try { localStorage.setItem(MENU_KEY, menuCompacto() ? 'fijo' : 'compacto'); } catch (e) { /* sin acción */ } aplicaMenu(); }
-function marcaNav(id) { document.querySelectorAll('[data-nav]').forEach(a => a.classList.toggle('on', a.dataset.nav === id)); }
+function marcaNav(id) { document.querySelectorAll('[data-nav]').forEach(a => a.classList.toggle('on', a.dataset.nav === id)); document.querySelectorAll('#lado .fila').forEach(f => f.classList.toggle('on', !!f.querySelector('.np.on'))); }
 
 /* ================= RUTAS ================= */
-function ruta() {
+function ruta(soloMenu) {
   if (!S.persona) return;
   const h = (location.hash || '#inicio').slice(1);
-  const [v, id] = h.split('/');
+  const [v, id, pe] = h.split('/'), pest = pe ? decodeURIComponent(pe) : null;
   aplicaMenu();
-  if (v === 'app' && (rol(id) || ((T.APPS.find(a => a.id === id) || {}).negocio && pipeDe(id)))) { marcaNav('app/' + id); return vistaApp(id); }
+  const abre = v === 'app' && (pest === 'Pipeline' ? pipeDe(id) : (rol(id) || ((T.APPS.find(a => a.id === id) || {}).negocio && pipeDe(id))));
+  if (soloMenu) { if (abre) { marcaNav(h); llenaSub(id, h); } else if (v === 'inicio' || !v) { marcaNav('inicio'); vistaInicio(); } else marcaNav(v); return; }
+  if (abre) { marcaNav(h); return vistaApp(id, pest); }
   if (v === 'archivos' && rol('reporte') === 'editar') { marcaNav('archivos'); return vistaArchivos(); }
   if (v === 'actividad') { marcaNav('actividad'); return vistaActividad(); }
   if (v === 'ligas' && S.persona.admin) { marcaNav('ligas'); return vistaLigas(); }
   if (v === 'ruta') { marcaNav('ruta'); return vistaRuta(); }
   if (v === 'presentaciones') { marcaNav('presentaciones'); return vistaPresentaciones(); }
-  if (v === 'links') { marcaNav('links'); return vistaLinks(); }
+  if (v === 'links') { marcaNav('links'); return vistaLinks(id); }
   if (v === 'respaldos' && S.persona.admin) { marcaNav('respaldos'); return vistaRespaldos(); }
   if (v === 'accesos' && S.persona.admin) { marcaNav('accesos'); return vistaAccesos(); }
   document.querySelectorAll('.sub-acc').forEach(el => el.innerHTML = '');
   marcaNav('inicio'); vistaInicio();
 }
-window.addEventListener('hashchange', ruta);
+window.addEventListener('hashchange', () => ruta());
 
 /* ================= INICIO ================= */
 const ILUS = {
@@ -410,20 +554,22 @@ const ILUS = {
 function saludo() { const h = new Date().getHours(); return h < 12 ? 'Buenos días' : h < 19 ? 'Buenas tardes' : 'Buenas noches'; }
 function vistaInicio() {
   const p = S.persona;
-  const tarjeta = a => {
-    const r = rol(a.id), info = infoApp(a.id), c = (S.commits[a.id] || [])[0];
-    return `<a class="tarjeta" href="#app/${a.id}">
-      <div class="ilus">${ILUS[a.id] || ILUS[a.icono] || ''}</div>
-      <div class="cuerpo"><h4>${esc(a.nombre)}</h4><p>${esc(info.desc)}</p>
-        <div class="etqs"><span class="etq ${r === 'editar' ? 'edita' : 'consulta'}">${r === 'editar' ? 'Puedes editar' : 'Consulta'}</span><span class="etq">${esc(info.area)}</span>${info.datacreto ? `<span class="etq estado">Datacreto: ${esc(info.datacreto)}</span>` : ''}</div>
-        <div class="ultima" data-ultima="${a.id}">${c ? `Actualizado ${hace(c.fecha)} · ${esc(c.quien)}` : 'Consultando última actualización…'}</div></div></a>`;
-  };
-  $('#principal').innerHTML = `<div class="vista">
-    <h2 class="saludo">${saludo()}, ${esc(p.nombre.split(' ')[0])}</h2>
-    <p class="sub">${misApps().length === 1 ? 'Tienes acceso a un tablero.' : `Tienes acceso a ${misApps().length} tableros.`} Todo se guarda solo y lo ve el equipo al momento.</p>
-    <div class="buscador" data-buscar>${ICON.buscar}<span>Busca un tablero, una obra o un cliente</span><kbd>Ctrl K</kbd></div>
-    <h3 class="tit">Tableros</h3>
-    <div class="apps">${misApps().map(tarjeta).join('')}</div>
+  const nApart = T.APPS.filter(a => !a.oculto && rol(a.id)).length, nPest = MG.ENTRADAS.filter(e => e.pest && puedeEntrada(e)).length, nLig = todasLigas().length;
+  const tarjeta = (k, t, c, filas, ligs, fuera, ang) => `<section class="mp-card ${fuera ? 'fuera' : ''}" data-pil="${k}" style="grid-area:${k};--c:${c}" ${ang != null ? `data-ang="${ang}"` : ''}>
+      <header>${fuera ? '<small>Fuera del marco</small>' : ''}<div class="mp-h"><span class="ic"></span><h3>${esc(t)}</h3><b>${filas.reduce((n, r) => n + r.es.length, 0)}</b></div></header>
+      <div class="mp-rows">${filas.map(r => filaHtml(r, true)).join('') || `<p class="mp-vacio">${(fuera ? MG.FUERA.find(f => f.k === k).apps.length : MG.ENTRADAS.some(e => e.pil === k)) ? (negocioActivo() !== 'todos' && !fuera && MG.ENTRADAS.some(e => e.pil === k && puedeEntrada(e)) ? 'Nada de este negocio aquí.' : 'No tienes apartados aquí por ahora.') : 'Todavía no hay nada de NUBE aquí.'}</p>`}</div>
+      ${ligs.length ? `<a class="mp-lig" href="#links/${k}">↗ ${ligs.length} liga${ligs.length === 1 ? '' : 's'} y reporte${ligs.length === 1 ? '' : 's'} externos</a>` : ''}</section>`;
+  $('#principal').innerHTML = `<div class="vista mapa-v">
+    <div class="mp-top"><div><h2 class="saludo">${saludo()}, ${esc(p.nombre.split(' ')[0])}</h2>
+      <p class="sub">Así está organizada NUBE: el Marco de gestión de Construcción al centro y, fuera del marco, la Agenda y Desarrollo de Segmento.</p></div>
+      <div class="buscador" data-buscar>${ICON.buscar}<span>Busca un tablero, una pestaña, una liga o una obra</span><kbd>Ctrl K</kbd></div></div>
+    <div class="mp-barra">${filtroNeg('mp-f')}<span class="mp-cifras"><b>${nApart}</b> apartados · <b>${nPest}</b> pestañas de negocio · <b>${nLig}</b> ligas y reportes externos</span></div>
+    <div class="mapa" id="mapa"><svg class="mp-lineas" id="mpLineas" aria-hidden="true"></svg>
+      <div class="mp-rueda" style="grid-area:rueda"><div class="rueda-img" id="ruedaImg"><img src="comun/marco-gestion.webp" alt="Marco de gestión Construcción" draggable="false"><span class="hl"></span></div></div>
+      ${MG.PILARES.map(pl => tarjeta(pl.k, pl.t, pl.c, filasDe(pl.k), ligasSec(pl.k), false, pl.ang)).join('')}
+      ${MG.FUERA.map(f => tarjeta(f.k, f.t, '#8a8fb0', entradasFuera(f).map(e => ({ t: nombreApp(e.app), es: [e], sola: true })), ligasSec(f.k), true)).join('')}
+    </div>
+    <a class="mp-dl" href="${esc(DATALINK)}" target="_blank" rel="noopener"><b>Datalink · VP Constructores & Construcción</b><span>Todos los reportes de Power BI de la VP. En NUBE están acomodados por pilar en Ligas y reportes.</span><i>↗</i></a>
     <div class="dos">
       <div><h3 class="tit">Para ti</h3><div class="panel act" id="paraTi"><div class="vacio">Revisando tus pendientes…</div></div></div>
       <div><h3 class="tit" style="display:flex;align-items:center;gap:8px">Actividad en tus tableros <span style="flex:1"></span>
@@ -432,9 +578,38 @@ function vistaInicio() {
     </div></div>`;
   $('#principal [data-buscar]').onclick = abreBuscador;
   document.querySelectorAll('[data-act]').forEach(b => b.onclick = () => { actModo = b.dataset.act; document.querySelectorAll('[data-act]').forEach(x => x.classList.toggle('on', x === b)); pintaActividad($('#actInicio'), 8); });
+  // la rueda: al pasar por una tarjeta se ilumina su pilar; al tocar un pilar de la rueda se resalta su tarjeta
+  const hl = $('#ruedaImg .hl');
+  const ilumina = k => { const pl = MG.PILARES.find(x => x.k === k); hl.className = 'hl' + (pl ? ' on' : ''); if (!pl) return;
+    hl.style.cssText = k === 'seg' ? 'background:radial-gradient(circle,transparent 0 87%,rgba(242,34,48,.32) 87% 100%)'
+      : `background:conic-gradient(from ${pl.ang + 90 - 36}deg,rgba(242,34,48,.3) 0 72deg,transparent 72deg);-webkit-mask:radial-gradient(circle,#0000 0 33%,#000 33% 87%,#0000 87%);mask:radial-gradient(circle,#0000 0 33%,#000 33% 87%,#0000 87%)`; };
+  document.querySelectorAll('.mp-card[data-ang]').forEach(c => { c.onmouseenter = () => { ilumina(c.dataset.pil); c.classList.add('lit'); lineas(); }; c.onmouseleave = () => { ilumina(null); c.classList.remove('lit'); lineas(); }; });
+  $('#ruedaImg').onclick = ev => { const r = ev.currentTarget.getBoundingClientRect(), x = ev.clientX - r.left - r.width / 2, y = ev.clientY - r.top - r.height / 2, d = Math.hypot(x, y) / (r.width / 2);
+    let k = null; if (d > .87 && d <= 1) k = 'seg'; else if (d >= .33 && d <= .87) { const a = Math.atan2(y, x) * 180 / Math.PI; let dm = 999;
+      MG.PILARES.filter(z => z.k !== 'seg').forEach(z => { const dd = Math.abs(((a - z.ang + 540) % 360) - 180); if (dd < dm) { dm = dd; k = z.k; } }); }
+    if (!k) return; const c = document.querySelector(`.mp-card[data-pil="${k}"]`); ilumina(k); document.querySelectorAll('.mp-card').forEach(z => z.classList.toggle('lit', z === c)); lineas();
+    c.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); };
+  requestAnimationFrame(lineas);
   pintaActividad($('#actInicio'), 8);
   paraTi();
 }
+// Líneas de la rueda a cada tarjeta (como un mapa): salen del borde del pilar y llegan al lado más cercano de la tarjeta
+function lineas() {
+  const svg = $('#mpLineas'), m = $('#mapa'), rd = $('#ruedaImg'); if (!svg || !m || !rd) return;
+  const M0 = m.getBoundingClientRect(), R0 = rd.getBoundingClientRect();
+  if (getComputedStyle(svg).display === 'none' || !R0.width) { svg.innerHTML = ''; return; }
+  svg.setAttribute('viewBox', `0 0 ${M0.width} ${M0.height}`);
+  const cx = R0.left - M0.left + R0.width / 2, cy = R0.top - M0.top + R0.height / 2, R = R0.width / 2;
+  svg.innerHTML = [...document.querySelectorAll('.mp-card[data-ang]')].map(c => {
+    const ang = +c.dataset.ang * Math.PI / 180, x1 = cx + R * Math.cos(ang), y1 = cy + R * Math.sin(ang), B = c.getBoundingClientRect();
+    const bx = B.left - M0.left, by = B.top - M0.top, x2 = x1 < bx ? bx : x1 > bx + B.width ? bx + B.width : Math.min(Math.max(x1, bx + 24), bx + B.width - 24),
+      y2 = x1 >= bx && x1 <= bx + B.width ? (y1 < by ? by : by + B.height) : Math.min(Math.max(y1, by + 26), by + B.height - 26);
+    const k = 46, c1x = x1 + Math.cos(ang) * k, c1y = y1 + Math.sin(ang) * k, c2x = x2 + (x2 === bx ? -k : x2 === bx + B.width ? k : 0), c2y = y2 + (y2 === by ? -k : y2 === by + B.height ? k : 0);
+    const lit = c.classList.contains('lit');
+    return `<path d="M${x1},${y1} C${c1x},${c1y} ${c2x},${c2y} ${x2},${y2}" fill="none" stroke="${getComputedStyle(c).getPropertyValue('--c')}" stroke-width="${lit ? 2.5 : 1.6}" stroke-dasharray="${lit ? '0' : '5 5'}" opacity="${lit ? .9 : .45}"/><circle cx="${x1}" cy="${y1}" r="3.5" fill="${getComputedStyle(c).getPropertyValue('--c')}"/>`;
+  }).join('');
+}
+window.addEventListener('resize', () => { if ($('#mapa')) lineas(); });
 
 /* ================= PARA TI ================= */
 async function datosPipeline() {
@@ -537,12 +712,16 @@ function vistaActividad() {
 }
 
 /* ================= APP EN MARCO ================= */
-function vistaApp(id) {
-  const a = T.APPS.find(x => x.id === id), r = rol(id), url = urlApp(a);
-  $('#principal').innerHTML = `<div class="vista ancha"><iframe class="marco" src="${esc(url)}" title="${esc(a.nombre)}" allow="fullscreen; autoplay" allowfullscreen></iframe></div>`;
-  // Acciones del tablero abierto, discretas, en el menú lateral (sin un segundo encabezado)
+function vistaApp(id, pest) {
+  const a = T.APPS.find(x => x.id === id), url = urlApp(a) + (pest ? (urlApp(a).includes('?') ? '&' : '?') + 'pestana=' + encodeURIComponent(pest) : '');
+  $('#principal').innerHTML = `<div class="vista ancha"><iframe class="marco" src="${esc(url)}" title="${esc(a.nombre + (pest ? ' · ' + pest : ''))}" allow="fullscreen; autoplay" allowfullscreen></iframe></div>`;
+  llenaSub(id, location.hash.slice(1));
+}
+// Acciones del tablero abierto, discretas, debajo de su fila en el menú lateral (sin un segundo encabezado)
+function llenaSub(id, clave) {
+  const a = T.APPS.find(x => x.id === id), r = rol(id);
   document.querySelectorAll('.sub-acc').forEach(el => el.innerHTML = '');
-  const box = document.querySelector(`.sub-acc[data-sub="${id}"]`);
+  const box = [...document.querySelectorAll('.sub-acc')].find(el => el.dataset.sub.split(' ').includes(clave)) || [...document.querySelectorAll('.sub-acc')].find(el => el.dataset.sub.split(' ').some(k => k.split('/')[1] === id));
   if (box) box.innerHTML = `${ligasDe(id).map(x => `<a class="liga" href="${esc(x.url)}" target="_blank" rel="noopener" title="Se abre en otra pestaña">↗ ${esc(x.t)}</a>`).join('')}${id === 'reporte' && r === 'editar' ? '<a href="#archivos" title="Archivos del mes">▤ Archivos del mes</a>' : ''}
     ${a.privado && r === 'editar' ? '<label title="Reemplaza el archivo que ve todo el equipo; las versiones anteriores quedan en el historial">⇪ Nueva versión<input type="file" accept="' + (a.acepta || '.html,.htm') + '" hidden data-version></label>' : ''}
     ${r === 'editar' ? (a.extra || []).map((x, i) => `<label title="Reemplaza el archivo para todo el equipo">⇪ ${esc(x.et)}<input type="file" accept=".html,.htm" hidden data-extra="${i}"></label>`).join('') : ''}
@@ -650,23 +829,27 @@ function descarga(blob, nombre) { const a = document.createElement('a'); a.href 
 
 /* ================= PRESENTACIONES ================= */
 function vistaLigas() {
-  const l = ligas().map(x => ({ ...x }));
+  const l = todasLigas().map(x => ({ ...x }));
   const apps = T.APPS.filter(a => !a.oculto);
+  const secs = [['general', 'General'], ...MG.FUERA.map(f => [f.k, f.t]), ...MG.PILARES.map(p => [p.k, p.t])];
   const pinta = () => {
-    $('#principal').innerHTML = `<div class="vista"><h2 class="saludo" style="font-size:24px">Ligas de cada apartado</h2>
-      <p class="sub">Excel, Power BI y presentaciones. Aparecen en el menú debajo del apartado que elijas y se abren con el permiso de SharePoint o Power BI de cada quien.</p>
-      <div class="tabla-wrap"><table class="t"><thead><tr><th>Apartado</th><th>Nombre</th><th>Liga</th><th></th></tr></thead><tbody>
-      ${l.map((x, i) => `<tr><td><select data-i="${i}" data-c="app"><option value="_links" ${x.app === '_links' ? 'selected' : ''}>Sección Links (general)</option>${apps.map(a => `<option value="${a.id}" ${a.id === x.app ? 'selected' : ''}>${esc(a.nombre)}</option>`).join('')}</select></td>
-        <td><input type="text" data-i="${i}" data-c="t" value="${esc(x.t)}" style="width:100%"></td><td><input type="text" data-i="${i}" data-c="url" value="${esc(x.url)}" style="width:100%"></td>
+    $('#principal').innerHTML = `<div class="vista"><h2 class="saludo" style="font-size:24px">Administrar ligas</h2>
+      <p class="sub">Cada liga aparece en su sección del índice (menú, mapa de inicio y Ligas y reportes). Si eliges un apartado, también sale debajo de él al abrirlo. Para un reporte del Datalink, pega aquí su liga propia cuando la tengas.</p>
+      <div class="tabla-wrap"><table class="t"><thead><tr><th>Sección</th><th>Apartado (opcional)</th><th>Nombre</th><th>Grupo</th><th>Liga</th><th></th></tr></thead><tbody>
+      ${l.map((x, i) => `<tr><td><select data-i="${i}" data-c="sec">${secs.map(([k, t]) => `<option value="${k}" ${k === x.sec ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></td>
+        <td><select data-i="${i}" data-c="app"><option value="">—</option>${apps.map(a => `<option value="${a.id}" ${a.id === x.app ? 'selected' : ''}>${esc(a.nombre)}</option>`).join('')}</select></td>
+        <td><input type="text" data-i="${i}" data-c="t" value="${esc(x.t)}" style="width:100%"></td><td><input type="text" data-i="${i}" data-c="g" value="${esc(x.g || '')}" style="width:100%" placeholder="Opcional"></td>
+        <td><input type="text" data-i="${i}" data-c="url" value="${esc(x.url)}" style="width:100%"></td>
         <td><button class="btn sm" data-quita="${i}">Quitar</button></td></tr>`).join('')}</tbody></table></div>
       <div class="herr" style="margin-top:12px"><button class="btn" id="ligMas">+ Agregar liga</button><span class="esp"></span><button class="btn pri" id="ligGuardar">Guardar</button></div></div>`;
     document.querySelectorAll('[data-c]').forEach(inp => inp.oninput = inp.onchange = () => { l[+inp.dataset.i][inp.dataset.c] = inp.value; });
     document.querySelectorAll('[data-quita]').forEach(b => b.onclick = () => { l.splice(+b.dataset.quita, 1); pinta(); });
-    $('#ligMas').onclick = () => { l.push({ app: apps[0].id, t: 'Nueva liga', url: 'https://' }); pinta(); };
+    $('#ligMas').onclick = () => { l.unshift({ sec: 'general', app: '', t: 'Nueva liga', url: 'https://' }); pinta(); };
     $('#ligGuardar').onclick = async () => {
-      const limpias = l.filter(x => x.t.trim() && /^https?:\/\//.test(x.url.trim())).map(x => ({ app: x.app, t: x.t.trim(), url: x.url.trim(), ...(x.d ? { d: x.d } : {}) }));
+      const limpias = l.filter(x => x.t.trim() && /^https?:\/\//.test(x.url.trim())).map(x => ({ sec: x.sec, ...(x.app ? { app: x.app } : {}), t: x.t.trim(), url: x.url.trim(), ...(x.g ? { g: x.g } : {}), ...(x.d ? { d: x.d } : {}),
+        ...(x.dl && x.url.trim() === DATALINK ? { dl: true } : {}) }));
       try {
-        S.dir = await S.G.actualizarJSON(T.CFG.REPO_DATOS, 'directorio.json', d => { d.ligas = limpias; delete d.presentaciones; return d; }, `${S.persona.nombre.split(' ').slice(0, 2).join(' ')}: actualizó las ligas de los apartados`);
+        S.dir = await S.G.actualizarJSON(T.CFG.REPO_DATOS, 'directorio.json', d => { d.ligas = limpias; delete d.presentaciones; return d; }, `${S.persona.nombre.split(' ').slice(0, 2).join(' ')}: actualizó las ligas`);
         aviso('Ligas guardadas'); pintaLado(); marcaNav('ligas');
       } catch (e) { aviso('No se guardó: ' + e.message, true); }
     };
@@ -691,18 +874,25 @@ function vistaPresentaciones() {
     <h3 class="tit">En SharePoint</h3>
     <div class="lks">${externas.map(ligaHtml).join('') || '<p class="nota">Agrega ligas de PowerPoint desde "Administrar ligas".</p>'}</div></div>`;
 }
-function vistaLinks() {
-  // Una tarjeta por liga: si la misma liga sirve a varios apartados, se dice en la tarjeta
-  const porUrl = new Map();
-  todasLigas().forEach(x => { const k = x.url.trim(); const o = porUrl.get(k) || { ...x, apps: [] }; if (x.app && !o.apps.includes(x.app)) o.apps.push(x.app); porUrl.set(k, o); });
-  const grupoDe = id => { const a = T.APPS.find(z => z.id === id); return a ? (a.grupo || a.area || 'General') : 'General'; };
-  const orden = [...new Set(T.APPS.filter(a => !a.oculto).map(a => a.grupo || a.area))].concat('General');
-  const G = new Map(); porUrl.forEach(o => { const g = grupoDe(o.apps[0]); if (!G.has(g)) G.set(g, []); G.get(g).push(o); });
-  const nombres = ids => { const n = ids.map(id => (T.APPS.find(a => a.id === id) || {}).nombre).filter(Boolean); return n.length > 1 ? n.slice(0, -1).join(', ') + ' y ' + n.at(-1) : (n[0] || ''); };
-  const tarjeta = o => `<a class="lk" href="${esc(o.url)}" target="_blank" rel="noopener" style="--c:${COLOR[o.apps[0]] || '#1414B8'}"><b>${esc(o.t)}</b><span>${esc([o.d || nombres(o.apps), tipoLiga(o.url)].filter(Boolean).join(' · '))}${o.apps.length > 1 ? ` <em class="lk-dos">${o.apps.length === 2 ? 'para los dos apartados' : 'para ' + o.apps.length + ' apartados'}</em>` : ''}</span><i>↗</i></a>`;
-  $('#principal').innerHTML = `<div class="vista"><h2 class="saludo" style="font-size:24px">Links</h2>
-    <p class="sub">Todo lo que se consulta fuera de NUBE, agrupado por área como el menú.${S.persona.admin ? ' Para agregar uno, ve a <a href="#ligas">Administrar ligas</a>.' : ''}</p>
-    ${orden.filter(g => G.has(g)).map(g => `<h3 class="tit">${esc(g)}</h3><div class="lks">${G.get(g).sort((a, b) => a.apps.join().localeCompare(b.apps.join()) || a.t.localeCompare(b.t, 'es')).map(tarjeta).join('')}</div>`).join('')}</div>`;
+function vistaLinks(ir) {
+  const secs = [{ k: 'general', t: 'General', c: '#1414B8' }, ...MG.FUERA.map(f => ({ ...f, c: '#8a8fb0' })), ...MG.PILARES];
+  let q = '';
+  const pinta = () => {
+    const ok = x => !q || norm([x.t, x.d, x.g].join(' ')).includes(q);
+    const blq = sc => { const l = ligasSec(sc.k).filter(ok); if (!l.length) return '';
+      const propias = l.filter(x => !x.dl), dl = l.filter(x => x.dl), gr = [...new Set(dl.map(x => x.g))];
+      return `<section class="lk-sec" id="lk-${sc.k}" style="--c:${sc.c}"><h3 class="tit"><i class="lk-c"></i>${esc(sc.t)}<small>${l.length}</small></h3>
+        ${propias.length ? `<div class="lks">${propias.map(x => `<a class="lk" href="${esc(x.url)}" target="_blank" rel="noopener" style="--c:${sc.c}"><b>${esc(x.t)}</b><span>${esc([x.d || (x.app ? nombreApp(x.app) : ''), tipoLiga(x.url)].filter(Boolean).join(' · '))}</span><i>↗</i></a>`).join('')}</div>` : ''}
+        ${gr.map(g => `<div class="dl-g"><span>${esc(g)}</span><div>${dl.filter(x => x.g === g).map(x => `<a href="${esc(x.url)}" target="_blank" rel="noopener" title="Se abre en Datalink">${esc(x.t)}</a>`).join('')}</div></div>`).join('')}</section>`; };
+    $('#lkCuerpo').innerHTML = secs.map(blq).join('') || '<p class="nota">Sin resultados.</p>';
+  };
+  $('#principal').innerHTML = `<div class="vista"><h2 class="saludo" style="font-size:24px">Ligas y reportes</h2>
+    <p class="sub">Todo lo que se consulta fuera de NUBE, acomodado igual que el índice. Los reportes del Datalink abren el Datalink; ahí entras al reporte desde su ícono.${S.persona.admin ? ' Para agregar o cambiar una liga, ve a <a href="#ligas">Administrar ligas</a>.' : ''}</p>
+    <div class="herr"><input type="search" id="lkQ" placeholder="Buscar: Intelex, Headcount, Toma 5…"><span class="esp"></span>${secs.map(sc => ligasSec(sc.k).length ? `<a class="lk-salto" href="#links/${sc.k}" style="--c:${sc.c}">${esc(sc.t)}</a>` : '').join('')}</div>
+    <div id="lkCuerpo"></div></div>`;
+  $('#lkQ').oninput = e => { q = norm(e.target.value); pinta(); };
+  pinta();
+  if (ir) { const el = document.getElementById('lk-' + ir); if (el) setTimeout(() => el.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60); }
 }
 
 /* ================= RUTA A DATACRETO ================= */
@@ -829,17 +1019,21 @@ function cierraBuscador() { $('#capa').hidden = true; }
 function pintaBusqueda(q) {
   const k = norm(q);
   const apps = misApps().filter(a => !k || norm(a.nombre + ' ' + a.desc).includes(k));
+  const pests = MG.ENTRADAS.filter(e => e.pest && puedeEntrada(e)).filter(e => !k || norm(e.pest + ' ' + NEGX[e.neg].t + ' ' + (MG.PILARES.find(x => x.k === e.pil) || {}).t).includes(k)).slice(0, k ? 12 : 0);
+  const ligs = k.length >= 2 ? todasLigas().filter(x => norm([x.t, x.d, x.g].join(' ')).includes(k)).slice(0, 10) : [];
   const secciones = [['Archivos del mes', '#archivos', rol('reporte') === 'editar'], ['Actividad', '#actividad', true], ['Ruta a Datacreto', '#ruta', true], ['Respaldos', '#respaldos', S.persona.admin], ['Accesos', '#accesos', S.persona.admin]]
     .filter(([n, , ok]) => ok && (!k || norm(n).includes(k)));
   const obras = k.length >= 2 && S.obras ? S.obras.filter(o => norm([o.proyecto, o.cliente, o.estado, o.gerente].join(' ')).includes(k)).slice(0, 12) : [];
   let h = '', i = 0;
   const fila = (href, txt, extra) => `<div class="r ${i === selRes ? 'sel' : ''}" data-i="${i++}" data-href="${href}">${txt}${extra ? `<small>${extra}</small>` : ''}</div>`;
   if (apps.length) h += '<div class="gr">Tableros</div>' + apps.map(a => fila('#app/' + a.id, `<i class="pt" style="width:8px;height:8px;border-radius:50%;background:${COLOR[a.id]}"></i>${esc(a.nombre)}`, esc(a.area))).join('');
+  if (pests.length) h += '<div class="gr">Pestañas de los negocios</div>' + pests.map(e => fila('#' + navKey(e), `<i class="pt" style="width:8px;height:8px;border-radius:50%;background:${NEGX[e.neg].c}"></i>${esc(e.pest)}`, esc(NEGX[e.neg].t))).join('');
+  if (ligs.length) h += '<div class="gr">Ligas y reportes</div>' + ligs.map(x => fila('ext:' + x.url, '↗ ' + esc(x.t), esc(x.g || x.d || ''))).join('');
   if (secciones.length) h += '<div class="gr">Secciones</div>' + secciones.map(([n, href]) => fila(href, esc(n))).join('');
   if (obras.length) h += '<div class="gr">Obras del pipeline</div>' + obras.map(o => fila('#app/pipeline', `<b style="font-weight:500">${esc(o.proyecto)}</b>`, esc([o.cliente, String(o.estatus || '').replace(/^\d+ - /, ''), o.concreto_total ? o.concreto_total + ' K m³' : ''].filter(Boolean).join(' · ')))).join('');
   if (!h) h = `<div class="vacio">${k.length >= 2 && rol('pipeline') && !S.obras ? 'Cargando obras…' : 'Sin resultados'}</div>`;
   $('#capaRes').innerHTML = h;
-  $('#capaRes').querySelectorAll('.r').forEach(r => r.onclick = () => { location.hash = r.dataset.href; cierraBuscador(); });
+  $('#capaRes').querySelectorAll('.r').forEach(r => r.onclick = () => { const h = r.dataset.href; if (h.startsWith('ext:')) window.open(h.slice(4), '_blank', 'noopener'); else location.hash = h; cierraBuscador(); });
 }
 $('#capaQ').addEventListener('input', e => { selRes = 0; pintaBusqueda(e.target.value); });
 $('#capaQ').addEventListener('keydown', e => {

@@ -429,7 +429,7 @@
       if (!box.querySelector('iframe')) box.innerHTML = `<iframe title="Pipeline" src="${urlPipeline()}" style="width:100%;border:0;display:block;background:#fff"></iframe>`;
       altoMarco(box);
     });
-    if (x && x.btn) x.btn.click();   // el negocio abre en su Pipeline
+    if (x && x.btn && (!PESTANA || nrm(PESTANA) === 'pipeline')) x.btn.click();   // el negocio abre en su Pipeline (salvo que NUBE pida otra pestaña)
     return !!x;
   }
   // Chequeo semanal (Infraestructura): el tablero vive en reporte-construccion/chequeo.html y sus datos
@@ -516,23 +516,47 @@
         const w = document.createElement('div'); w.id = 'cycMas'; w.style.position = 'relative';
         w.innerHTML = '<button class="btn" type="button" style="font-size:16px;line-height:1">⋯</button><div class="cm"></div>';
         const cm = w.querySelector('.cm'), load = acts.querySelector('#bLoad');
-        ['bCrit', 'bExp', 'bPpt', 'bSave'].forEach(id => { const b = document.getElementById(id); if (b) cm.appendChild(b); });
+        ['bPpt', 'bCrit', 'bExp', 'bSave'].forEach(id => { const b = document.getElementById(id); if (b) cm.appendChild(b); });
         acts.insertBefore(w, load || null);
-        w.firstChild.addEventListener('click', ev => { ev.stopPropagation(); cm.classList.toggle('on'); });
-        document.addEventListener('click', () => cm.classList.remove('on'));
+        // El menú se dibuja sobre toda la página (fijo, fuera del encabezado): dentro del encabezado quedaba recortado
+        // y el clic en "Exportar PPTX" caía en el aviso de abajo
+        cm.id = 'cycMasMenu'; document.body.appendChild(cm);
+        const ubica = () => { const r = w.firstChild.getBoundingClientRect(); cm.style.top = (r.bottom + 6) + 'px'; cm.style.right = Math.max(8, window.innerWidth - r.right) + 'px'; };
+        w.firstChild.addEventListener('click', ev => { ev.stopPropagation(); ubica(); cm.classList.toggle('on'); });
+        cm.addEventListener('click', () => setTimeout(() => cm.classList.remove('on'), 0));
+        document.addEventListener('click', ev => { if (!cm.contains(ev.target)) cm.classList.remove('on'); });
+        window.addEventListener('resize', () => cm.classList.remove('on'));
       }
       const st3 = document.createElement('style');
       st3.textContent = '.hdr{align-items:stretch!important;min-height:52px}.hdr .brand,.hdr .acts{align-self:center}.hdr nav.tabs{display:flex;align-items:stretch;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none;margin-left:8px}'
         + '.hdr .tab{background:none!important;color:rgba(255,255,255,.7)!important;border:0!important;border-bottom:3px solid transparent!important;margin-bottom:-3px;padding:0 10px!important;font-size:12.5px!important;white-space:nowrap}'
         + '.hdr .tab.on{color:#fff!important;border-bottom-color:#fff!important}.bar{padding-top:4px!important;padding-bottom:4px!important;min-height:0!important}.bar .chips{margin-left:0!important}'
-        + '.hdr .acts .sel{max-width:138px!important}.hdr .ttl{font-size:15px!important}#cycMas .cm{display:none;position:absolute;right:0;top:calc(100% + 6px);background:#fff;border-radius:10px;box-shadow:0 12px 32px rgba(20,23,61,.2);padding:6px;z-index:40;min-width:220px}#cycMas .cm.on{display:block}'
-        + '#cycMas .cm .btn{display:block;width:100%;text-align:left;background:none!important;border:0!important;color:#14173d!important;padding:8px 10px!important;border-radius:7px;font-size:12.5px!important}#cycMas .cm .btn:hover{background:#f3f4fb!important}';
+        + '.hdr .acts .sel{max-width:138px!important}.hdr .ttl{font-size:15px!important}#cycMasMenu{display:none;position:fixed;background:#fff;border-radius:10px;box-shadow:0 12px 32px rgba(20,23,61,.25);padding:6px;z-index:2147483000;min-width:230px}#cycMasMenu.on{display:block}'
+        + '#cycMasMenu .btn{display:block;width:100%;text-align:left;background:none!important;border:0!important;color:#14173d!important;padding:9px 10px!important;border-radius:7px;font-size:13px!important;cursor:pointer}#cycMasMenu .btn:hover{background:#f3f4fb!important}#cycMasMenu #bPpt{font-weight:600!important;color:#1414B8!important}';
       document.head.appendChild(st3);
     }
     const t = document.querySelector('.hdr .ttl'), sb = document.querySelector('.hdr .sub');
     if (t) t.textContent = TIT_SEG[APP][0]; if (sb) sb.textContent = TIT_SEG[APP][1];
   }
+  // ---------- Abrir directo en una pestaña (el índice de NUBE manda ?pestana=Best Estimate) ----------
+  const nrm = v => String(v || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim();
+  const PESTANA = (() => { try { return new URLSearchParams(location.search).get('pestana'); } catch (e) { return null; } })();
+  let pestanaVa = false;
+  function abrirPestana() {
+    if (!PESTANA || pestanaVa) return; pestanaVa = true;
+    const w = nrm(PESTANA); let k = 0;
+    const t = setInterval(() => {
+      k++;
+      // si el negocio lleva Pipeline, se espera a que NUBE ponga sus pestañas para no pelear con ellas
+      if (NEGOCIO[APP] && rolPipe && !document.getElementById('view-pipeline') && k < 60) return;
+      const bs = [...document.querySelectorAll('.switcher button')];
+      const b = bs.find(x => nrm(x.textContent) === w) || bs.find(x => nrm(x.textContent).startsWith(w));
+      if (b) { clearInterval(t); setTimeout(() => b.click(), 150); }
+      else if (k > 200) clearInterval(t);
+    }, 200);
+  }
   function despues() {
+    try { abrirPestana(); } catch (e) { console.warn(e); }
     botonCasa();
     try { tituloSeguridad(); } catch (e) { console.warn(e); }
     try { encabezado(); } catch (e) { console.warn(e); }
